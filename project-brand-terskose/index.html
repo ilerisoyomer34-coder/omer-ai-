@@ -1,0 +1,2365 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROJECT BRAND</title>
+<meta name="description" content="Düşünen ve profesyonel kod yazan, sıfır maliyetli yapay zekâ asistanı.">
+<meta name="theme-color" content="#0b0f16">
+<link rel="icon" id="favicon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/styles/github-dark.min.css">
+<style>
+/* =====================================================================
+   TASARIM SİSTEMİ — tüm renk, boşluk ve bileşen kararları buradan yönetilir
+   ===================================================================== */
+:root{
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --r-xs: 6px; --r-sm: 8px; --r: 12px; --r-lg: 18px; --r-full: 999px;
+  --sidebar: 284px; --maxw: 820px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#0b0f16; --bg2:#0e131c; --surface:#131925; --surface2:#19212f; --surface3:#202a3a;
+  --border:#222c3b; --border2:#2d394c; --text:#e8edf4; --muted:#9ba7b9; --faint:#6c788b;
+  --accent:#2fc7b6; --accent-strong:#5ad8ca; --accent-ink:#03201d; --accent-soft:rgba(47,199,182,.12);
+  --danger:#f06a74; --danger-soft:rgba(240,106,116,.12); --warn:#f0b54a; --warn-soft:rgba(240,181,74,.12);
+  --ok:#43d08f; --ok-soft:rgba(67,208,143,.12);
+  --code-bg:#0c1118; --code-head:#121926; --shadow:0 12px 40px rgba(0,0,0,.45); --user-bubble:#1b2433;
+  color-scheme: dark;
+}
+[data-theme="light"]{
+  --bg:#f6f7f9; --bg2:#eef1f5; --surface:#ffffff; --surface2:#f3f5f8; --surface3:#e9edf2;
+  --border:#e1e6ed; --border2:#cfd6e0; --text:#0f1724; --muted:#566275; --faint:#8794a6;
+  --accent:#0b8f84; --accent-strong:#087a71; --accent-ink:#ffffff; --accent-soft:rgba(11,143,132,.10);
+  --danger:#cf3b48; --danger-soft:rgba(207,59,72,.08); --warn:#a86a12; --warn-soft:rgba(168,106,18,.10);
+  --ok:#17905a; --ok-soft:rgba(23,144,90,.10);
+  --code-bg:#0f1520; --code-head:#172030; --shadow:0 12px 40px rgba(15,23,36,.14); --user-bubble:#e8f3f2;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+.ic{flex:none;display:block}
+[hidden]{display:none !important}
+kbd{font:11px var(--mono);padding:1px 5px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:5px;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Düzen ---------- */
+#app{display:grid;grid-template-columns:var(--sidebar) 1fr;height:100dvh}
+#sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;padding:14px 12px calc(12px + env(safe-area-inset-bottom))}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+
+/* ---------- Kenar menü ---------- */
+.sb-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.brand-name{font-weight:700;letter-spacing:.06em;font-size:14px}
+.brand-tag{display:block;font-size:11px;color:var(--faint);letter-spacing:0;font-weight:500}
+.new-chat{width:100%;justify-content:space-between}
+.sb-search{display:flex;align-items:center;gap:8px;margin:10px 0 6px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--faint)}
+.sb-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px}
+.chat-list{flex:1;overflow-y:auto;margin:6px -4px;padding:0 4px;min-height:0}
+.cl-group{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:14px 8px 4px}
+.cl-item{display:flex;align-items:center;border-radius:var(--r-sm);position:relative}
+.cl-item > button.cl-open{flex:1;min-width:0;text-align:left;padding:8px 10px;border-radius:var(--r-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--muted)}
+.cl-item:hover > button.cl-open,.cl-item.active > button.cl-open{background:var(--surface2);color:var(--text)}
+.cl-del{position:absolute;right:4px;opacity:0;padding:6px;border-radius:var(--r-xs);color:var(--faint)}
+.cl-item:hover .cl-del,.cl-del:focus-visible{opacity:1}
+.cl-del:hover{color:var(--danger);background:var(--danger-soft)}
+.cl-empty{color:var(--faint);font-size:13px;padding:10px}
+.sb-foot{border-top:1px solid var(--border);padding-top:10px;display:grid;gap:8px}
+.guard-pill{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ok);background:var(--ok-soft);border:1px solid transparent;padding:7px 10px;border-radius:var(--r-sm);text-align:left;width:100%}
+.guard-pill:hover{border-color:var(--ok)}
+.guard-pill .gp-count{margin-left:auto;color:var(--muted)}
+.sb-foot-row{display:flex;align-items:center;gap:4px}
+.sb-link{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-sm);font-size:13.5px;color:var(--muted);flex:1;white-space:nowrap}
+.sb-link:hover{background:var(--surface2);color:var(--text)}
+
+/* ---------- Genel bileşenler ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r-sm);border:1px solid var(--border2);background:var(--surface);font-size:14px;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn-primary:hover{background:var(--accent-strong)}
+.btn-primary kbd{color:inherit;border-color:currentColor;opacity:.6}
+.btn-sm{padding:6px 10px;font-size:13px}
+.btn-danger{color:var(--danger);border-color:var(--danger-soft)}
+.btn-danger:hover{background:var(--danger-soft)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);color:var(--muted);transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.icon-btn[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:var(--r-full);background:var(--surface2);color:var(--muted);border:1px solid var(--border);white-space:nowrap}
+.badge.ok{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+.badge.warn{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.badge.err{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+.badge.acc{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.field{display:grid;gap:6px;margin:0 0 14px}
+.field > label,.field-label{font-size:13px;font-weight:600}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.input,select.input,textarea.input{width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:var(--r-sm);background:var(--bg);outline:0;font-size:14px}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.input{resize:vertical;min-height:90px;line-height:1.5}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spacer{flex:1}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.switch{position:relative;width:38px;height:22px;flex:none}
+.switch input{appearance:none;-webkit-appearance:none;margin:0;width:100%;height:100%;border-radius:var(--r-full);background:var(--surface3);border:1px solid var(--border2);cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .18s var(--ease),background .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(16px);background:var(--accent-ink)}
+
+/* ---------- Üst çubuk ---------- */
+.topbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);min-height:58px}
+.topbar-title{flex:1;min-width:0;text-align:center;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbOpen,#sbClose{display:none}
+.model-picker{position:relative}
+.model-btn{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;border-radius:var(--r-sm);font-weight:600;font-size:14px;max-width:46vw}
+.model-btn:hover{background:var(--surface2)}
+.model-btn .mb-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.model-btn .mb-sub{font-weight:500;color:var(--faint);font-size:12px}
+.popover{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(400px,92vw);max-height:min(560px,70vh);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.pop-search{padding:10px;border-bottom:1px solid var(--border)}
+.pop-list{overflow-y:auto;padding:6px}
+.pop-group{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding:10px 10px 4px}
+.pop-item{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r-sm)}
+.pop-item:hover,.pop-item:focus-visible{background:var(--surface2)}
+.pop-item .pi-main{flex:1;min-width:0}
+.pop-item .pi-title{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop-item .pi-sub{font-size:12px;color:var(--faint)}
+.pop-item .pi-check{color:var(--accent);visibility:hidden;margin-top:2px}
+.pop-item[aria-selected="true"] .pi-check{visibility:visible}
+.pop-foot{border-top:1px solid var(--border);padding:8px;display:flex;gap:6px}
+
+/* ---------- Mesaj alanı ---------- */
+.scroller{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto}
+.messages{max-width:var(--maxw);margin:0 auto;padding:24px 20px 40px}
+.msg{display:flex;gap:14px;margin:0 0 26px;animation:msgIn .22s var(--ease)}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg .avatar{flex:none;width:30px;height:30px;margin-top:2px}
+.msg-main{flex:1;min-width:0}
+.msg.user{justify-content:flex-end}
+.msg.user .msg-main{flex:0 1 auto;max-width:min(85%,640px)}
+.msg.user .msg-body{background:var(--user-bubble);border:1px solid var(--border);padding:10px 14px;border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg);white-space:pre-wrap;word-wrap:break-word}
+.msg.user .msg-actions{justify-content:flex-end}
+.msg-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0 6px;font-size:13px}
+.msg-head .who{font-weight:700;letter-spacing:.04em;font-size:12.5px;margin-right:4px}
+.msg-att{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;justify-content:flex-end}
+.msg.assistant .msg-att{justify-content:flex-start}
+.att{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 9px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);max-width:260px;color:var(--muted)}
+.att span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att img{width:34px;height:34px;object-fit:cover;border-radius:5px}
+.att .att-x{color:var(--faint);padding:2px;border-radius:4px}
+.att .att-x:hover{color:var(--danger)}
+.msg-actions{display:flex;gap:2px;margin-top:6px;opacity:.85;flex-wrap:wrap}
+.msg-actions .icon-btn{width:30px;height:30px}
+.msg-actions .icon-btn.on{color:var(--accent)}
+.msg-actions .act-text{display:inline-flex;align-items:center;gap:6px;padding:0 10px;height:30px;border-radius:var(--r-sm);font-size:12.5px;color:var(--muted)}
+.msg-actions .act-text:hover{background:var(--surface2);color:var(--text)}
+.status{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent-soft);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,199,182,.45)}70%{box-shadow:0 0 0 9px rgba(47,199,182,0)}100%{box-shadow:0 0 0 0 rgba(47,199,182,0)}}
+.shimmer{background:linear-gradient(90deg,var(--muted) 0%,var(--text) 40%,var(--muted) 80%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.8s linear infinite}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-80% 0}}
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.step{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:var(--r-full);border:1px solid var(--border);color:var(--faint)}
+.step .n{font-weight:700}
+.step.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.step.done{color:var(--ok);border-color:transparent;background:var(--ok-soft)}
+.card{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);margin:8px 0}
+.card > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.card > summary::-webkit-details-marker{display:none}
+.card > summary .chev{margin-left:auto;transition:transform .2s}
+.card[open] > summary .chev{transform:rotate(180deg)}
+.card .card-body{padding:2px 14px 12px;font-size:14px;border-top:1px solid var(--border)}
+.err-box{border:1px solid var(--danger-soft);background:var(--danger-soft);color:var(--text);border-radius:var(--r);padding:12px 14px;font-size:14px;white-space:pre-wrap}
+.err-box .row{margin-top:10px}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center;font-size:12.5px}
+.note{font-size:13px;color:var(--muted);margin:8px 0}
+
+/* ---------- Markdown ---------- */
+.md{word-wrap:break-word;overflow-wrap:anywhere}
+.md > :first-child{margin-top:0}
+.md > :last-child{margin-bottom:0}
+.md p{margin:0 0 .85em}
+.md h1,.md h2,.md h3,.md h4{line-height:1.3;margin:1.3em 0 .55em;font-weight:700}
+.md h1{font-size:1.45em}.md h2{font-size:1.25em}.md h3{font-size:1.08em}.md h4{font-size:1em}
+.md ul,.md ol{margin:0 0 .9em;padding-left:1.5em}
+.md li{margin:.25em 0}
+.md li > p{margin:0 0 .4em}
+.md blockquote{margin:0 0 1em;padding:.3em 1em;border-left:3px solid var(--accent);color:var(--muted);background:var(--surface)}
+.md hr{border:0;border-top:1px solid var(--border);margin:1.4em 0}
+.md a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.md :not(pre) > code{font:.88em var(--mono);background:var(--surface2);border:1px solid var(--border);padding:.12em .38em;border-radius:5px}
+.md .table-wrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--border);border-radius:var(--r-sm)}
+.md table{border-collapse:collapse;width:100%;font-size:14px}
+.md th,.md td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.md th{background:var(--surface2);font-weight:600}
+.md tr:last-child td{border-bottom:0}
+.md img{max-width:100%;border-radius:var(--r-sm)}
+.md .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.md input[type=checkbox]{accent-color:var(--accent)}
+.plain{white-space:pre-wrap;font:inherit;margin:0}
+
+/* ---------- Kod blokları ---------- */
+.cb{background:var(--code-bg);border:1px solid #1d2633;border-radius:var(--r);margin:0 0 1em;overflow:hidden;color:#e6edf3}
+.cb-head{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;background:var(--code-head);border-bottom:1px solid #1d2633;font-size:12px;color:#9aa7b8}
+.cb-head .cb-lang{font-weight:600;color:#c8d3e0;text-transform:lowercase}
+.cb-head .cb-file{font-family:var(--mono);color:#8fe3d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cb-head .cb-btns{margin-left:auto;display:flex;gap:2px;flex:none}
+.cb-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:6px;color:#9aa7b8;font-size:12px}
+.cb-btn:hover{background:#1e2838;color:#e6edf3}
+.cb-btn.run{color:#5ad8ca}
+.cb pre{margin:0;padding:14px 16px;overflow-x:auto;font:13px/1.55 var(--mono);tab-size:2}
+.cb pre code{font:inherit;background:none !important;padding:0 !important;white-space:pre}
+.run-panel{border-top:1px solid #1d2633;background:#0a0e14}
+.run-head{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;font-size:12px;color:#9aa7b8;border-bottom:1px solid #161e2a}
+.run-out{margin:0;padding:10px 14px;max-height:320px;overflow:auto;font:12.5px/1.5 var(--mono);white-space:pre-wrap;color:#d4dbe5}
+.run-out .l-error{color:#ff8a94}.run-out .l-warn{color:#f3c56b}.run-out .l-result{color:#7ee2b8}.run-out .l-info,.run-out .l-pkg{color:#7f8da1}
+.run-figs{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.run-figs img{max-width:100%;background:#fff;border-radius:6px}
+
+/* ---------- Karşılama ---------- */
+.welcome{max-width:var(--maxw);margin:0 auto;padding:7vh 20px 30px;text-align:center}
+.welcome .w-logo{display:inline-block;margin-bottom:18px}
+.welcome h1{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.welcome .w-sub{color:var(--muted);margin:0 0 28px}
+.starters{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;text-align:left}
+.starter{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);transition:border-color .15s,transform .15s,background .15s}
+.starter:hover{border-color:var(--accent);background:var(--surface2);transform:translateY(-1px)}
+.starter .s-ic{color:var(--accent);margin-top:1px}
+.starter .s-title{font-weight:600;font-size:14px}
+.starter .s-sub{font-size:12.5px;color:var(--faint);line-height:1.4;margin-top:2px}
+.setup-card{max-width:560px;margin:0 auto;text-align:left;border:1px solid var(--border2);background:var(--surface);border-radius:var(--r-lg);padding:20px 22px}
+.setup-card h2{margin:0 0 6px;font-size:17px}
+.setup-card ol{margin:10px 0 16px;padding-left:20px;color:var(--muted);font-size:14px}
+.setup-card li{margin:4px 0}
+
+/* ---------- Mesaj yazma alanı ---------- */
+.composer-wrap{padding:0 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 22px)}
+.composer{max-width:var(--maxw);margin:0 auto;border:1px solid var(--border2);background:var(--surface);border-radius:var(--r-lg);padding:10px 10px 8px 14px;box-shadow:0 2px 14px rgba(0,0,0,.12);transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.composer textarea{width:100%;border:0;outline:0;background:transparent;resize:none;max-height:40vh;min-height:26px;padding:4px 2px;font-size:15px;line-height:1.55;display:block}
+.attach-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.attach-list:empty{display:none}
+.composer-bar{display:flex;align-items:center;gap:6px;margin-top:6px}
+.composer-bar .left,.composer-bar .right{display:flex;align-items:center;gap:4px}
+.composer-bar .right{margin-left:auto}
+.chip-toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:var(--r-full);border:1px solid var(--border2);font-size:13px;color:var(--muted);transition:all .15s}
+.chip-toggle:hover{color:var(--text)}
+.chip-toggle[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.route-hint{font-size:12px;color:var(--faint);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.send-btn{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);transition:transform .1s,background .15s,opacity .15s}
+.send-btn:hover{background:var(--accent-strong)}
+.send-btn:active{transform:scale(.94)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed}
+.send-btn.stop{background:var(--text);color:var(--bg)}
+#micBtn.rec{color:var(--danger);background:var(--danger-soft);animation:pulseRec 1.2s infinite}
+@keyframes pulseRec{50%{opacity:.55}}
+.disclaimer{text-align:center;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.to-bottom{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:5;width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--border2);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--muted)}
+
+/* ---------- Diyaloglar ---------- */
+dialog{border:1px solid var(--border2);background:var(--surface);color:var(--text);border-radius:var(--r-lg);padding:0;box-shadow:var(--shadow);max-height:min(88dvh,820px);width:min(860px,94vw)}
+dialog::backdrop{background:rgba(5,8,12,.6);backdrop-filter:blur(2px)}
+.dlg{display:flex;flex-direction:column;max-height:inherit}
+.dlg-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.dlg-head h2{margin:0;font-size:16px;flex:1}
+.dlg-body{overflow-y:auto;padding:18px 20px;min-height:0}
+.set-layout{display:grid;grid-template-columns:190px 1fr;min-height:0;flex:1;overflow:hidden}
+.set-tabs{border-right:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.set-tab{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r-sm);font-size:14px;color:var(--muted);text-align:left}
+.set-tab:hover{background:var(--surface2);color:var(--text)}
+.set-tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.set-panel{overflow-y:auto;padding:18px 22px 24px;min-height:0}
+.set-panel h3{margin:0 0 4px;font-size:16px}
+.set-panel > .hint{margin-bottom:16px}
+.prov{border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin:0 0 12px;background:var(--bg2)}
+.prov-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.prov-head h4{margin:0;font-size:15px}
+.prov .key-row{display:flex;gap:6px}
+.prov .key-row .input{font-family:var(--mono);font-size:13px}
+.prov-status{font-size:12.5px;margin-top:8px;color:var(--muted)}
+.prov-status.ok{color:var(--ok)}.prov-status.err{color:var(--danger)}.prov-status.warn{color:var(--warn)}
+.usage-row{display:grid;grid-template-columns:120px 1fr 110px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.bar{height:8px;border-radius:var(--r-full);background:var(--surface3);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .3s}
+.bar.warn > i{background:var(--warn)}.bar.full > i{background:var(--danger)}
+.log{font:12px/1.5 var(--mono);background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px;max-height:220px;overflow:auto;color:var(--muted)}
+.log .lb{color:var(--danger)}.log .lr{color:var(--ok)}
+.rules{margin:8px 0 18px;padding-left:20px;font-size:13.5px;color:var(--muted)}
+.rules li{margin:3px 0}
+.status-list{display:grid;gap:2px}
+.st-row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border);font-size:14px}
+.st-dot{width:10px;height:10px;border-radius:50%;margin-left:5px;background:var(--faint)}
+.st-dot.ok{background:var(--ok)}.st-dot.warn{background:var(--warn)}.st-dot.err{background:var(--danger)}.st-dot.off{background:var(--surface3);border:1px solid var(--border2)}
+.st-row .st-note{font-size:12.5px;color:var(--muted);text-align:right}
+.st-sec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:16px 0 4px}
+#previewDlg{width:min(1200px,96vw);height:min(88dvh,900px)}
+#previewDlg .dlg{height:100%}
+.pv-body{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff}
+.pv-body iframe{flex:1;width:100%;border:0;background:#fff}
+.pv-console{background:#0a0e14;color:#d4dbe5;border-top:1px solid var(--border);max-height:34%;display:flex;flex-direction:column}
+.pv-console .run-head{border-bottom:1px solid #161e2a}
+
+/* ---------- Bildirimler ---------- */
+#toasts{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:grid;gap:8px;z-index:100;width:min(460px,92vw);pointer-events:none}
+.toast{pointer-events:auto;background:var(--surface3);color:var(--text);border:1px solid var(--border2);border-left:3px solid var(--accent);padding:10px 14px;border-radius:var(--r-sm);box-shadow:var(--shadow);font-size:14px;animation:msgIn .2s var(--ease)}
+.toast.warn{border-left-color:var(--warn)}.toast.error{border-left-color:var(--danger)}.toast.ok{border-left-color:var(--ok)}
+#dropZone{position:fixed;inset:12px;border:2px dashed var(--accent);border-radius:var(--r-lg);background:rgba(11,15,22,.78);display:grid;place-items:center;font-size:18px;font-weight:600;color:var(--accent);z-index:90;pointer-events:none}
+
+/* ---------- Mobil ---------- */
+#scrim{display:none}
+@media (max-width: 900px){
+  #app{grid-template-columns:1fr}
+  #sidebar{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:60;transform:translateX(-102%);transition:transform .25s var(--ease);box-shadow:var(--shadow)}
+  #sidebar.open{transform:none}
+  #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .2s}
+  #scrim.open{opacity:1;pointer-events:auto}
+  #sbOpen,#sbClose{display:inline-grid}
+  .topbar{padding:8px 10px;min-height:52px}
+  .topbar-title{display:none}
+  .messages{padding:18px 14px 30px}
+  .msg{gap:10px}
+  .msg .avatar{display:none}
+  .msg.user .msg-main{max-width:92%}
+  .composer-wrap{padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+  .route-hint{display:none}
+  .set-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .set-tabs{flex-direction:row;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto;padding:8px}
+  .set-tab{white-space:nowrap}
+  .usage-row{grid-template-columns:90px 1fr 90px}
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  #previewDlg{width:100vw;height:100dvh}
+  .starters{grid-template-columns:1fr 1fr}
+  .welcome{padding-top:4vh}
+  .deep-label{display:none}
+  .new-chat kbd,.model-btn .mb-sub{display:none}
+}
+@media (max-width: 380px){ .starters{grid-template-columns:1fr} }
+@media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" aria-label="Kenar menü">
+    <div class="sb-head">
+      <a class="brand" href="#" id="brandLink"><span id="brandMark"></span><span><span class="brand-name" id="brandName"></span><span class="brand-tag" id="brandTag"></span></span></a>
+      <button class="icon-btn" id="sbClose" aria-label="Menüyü kapat"><span data-ic="x"></span></button>
+    </div>
+    <button class="btn btn-primary new-chat" id="newChat"><span class="row" style="gap:8px"><span data-ic="plus"></span>Yeni sohbet</span><kbd>Ctrl ⇧ O</kbd></button>
+    <label class="sb-search"><span data-ic="search"></span><span class="sr-only">Sohbetlerde ara</span><input id="chatSearch" type="search" placeholder="Sohbetlerde ara" autocomplete="off"></label>
+    <nav id="chatList" class="chat-list" aria-label="Sohbet geçmişi"></nav>
+    <div class="sb-foot">
+      <button class="guard-pill" id="guardPill" title="Sıfır maliyet koruması — ayrıntılar"><span data-ic="shield"></span><span>Sıfır maliyet koruması</span><span class="gp-count" id="guardCount"></span></button>
+      <div class="sb-foot-row">
+        <button class="sb-link" id="openStatus"><span data-ic="activity"></span>Sistem durumu</button>
+        <button class="sb-link" id="openSettings"><span data-ic="sliders"></span>Ayarlar</button>
+      </div>
+    </div>
+  </aside>
+  <div id="scrim"></div>
+  <main id="main">
+    <header class="topbar">
+      <button class="icon-btn" id="sbOpen" aria-label="Menüyü aç"><span data-ic="menu"></span></button>
+      <div class="model-picker">
+        <button id="modelBtn" class="model-btn" aria-haspopup="listbox" aria-expanded="false"><span class="mb-label" id="modelBtnLabel">Otomatik</span><span data-ic="chevron"></span></button>
+        <div id="modelMenu" class="popover" hidden></div>
+      </div>
+      <div class="topbar-title" id="chatTitle"></div>
+      <button class="icon-btn" id="themeToggle" aria-label="Açık/koyu tema" title="Açık/koyu tema"></button>
+      <button class="icon-btn" id="exportChat" title="Sohbeti Markdown olarak indir" aria-label="Sohbeti indir"><span data-ic="download"></span></button>
+      <button class="icon-btn" id="newChatTop" title="Yeni sohbet" aria-label="Yeni sohbet"><span data-ic="edit"></span></button>
+    </header>
+    <section id="scroller" class="scroller">
+      <div id="welcome" class="welcome"></div>
+      <div id="messages" class="messages" role="log" aria-label="Sohbet"></div>
+    </section>
+    <button id="toBottom" class="to-bottom" aria-label="En alta kaydır" hidden><span data-ic="arrowDown"></span></button>
+    <footer class="composer-wrap">
+      <form id="composer" class="composer" autocomplete="off">
+        <div id="attachList" class="attach-list"></div>
+        <label for="input" class="sr-only">Mesaj</label>
+        <textarea id="input" rows="1" placeholder="Mesajını yaz…  (Enter: gönder · Shift+Enter: yeni satır)"></textarea>
+        <div class="composer-bar">
+          <div class="left">
+            <button type="button" class="icon-btn" id="attachBtn" title="Dosya veya görsel ekle" aria-label="Dosya ekle"><span data-ic="clip"></span></button>
+            <button type="button" class="icon-btn" id="micBtn" title="Sesle yaz" aria-label="Sesle yaz" hidden><span data-ic="mic"></span></button>
+            <button type="button" class="chip-toggle" id="deepToggle" aria-pressed="false" title="Derin düşünme: analiz ve plan → yazım → bağımsız kontrol ve düzeltme (3 istek kullanır)"><span data-ic="layers"></span><span class="deep-label">Derin düşünme</span></button>
+          </div>
+          <div class="right">
+            <span id="routeHint" class="route-hint" aria-live="polite"></span>
+            <button type="submit" class="send-btn" id="sendBtn" aria-label="Gönder"><span data-ic="arrowUp"></span></button>
+          </div>
+        </div>
+      </form>
+      <p class="disclaimer">Yapay zekâ hata yapabilir. Önemli kodu çalıştırıp test et.</p>
+      <input type="file" id="fileInput" multiple hidden>
+    </footer>
+  </main>
+</div>
+
+<dialog id="settingsDlg" aria-labelledby="setTitle"></dialog>
+<dialog id="statusDlg" aria-labelledby="stTitle"></dialog>
+<dialog id="previewDlg" aria-labelledby="pvTitle"></dialog>
+<div id="toasts" aria-live="polite"></div>
+<div id="dropZone" hidden>Dosyaları buraya bırak</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.2/lib/marked.umd.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/highlight.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   1) MARKA — isim belirlenince yalnızca burayı değiştir
+   ===================================================================== */
+const BRAND = {
+  name: 'PROJECT BRAND',
+  tagline: 'Ters Köşe sürümü · düşünen, kod yazan yapay zekâ',
+  welcome: 'Merhaba! Bugün senin için ne yapabilirim?',
+  gradient: ['#1fb5a6', '#1d5fa0'],
+};
+
+/* =====================================================================
+   2) SABİTLER
+   ===================================================================== */
+const VERSION = '1.3.0-terskose';
+const STORE = { settings: 'pb.settings.v1', chats: 'pb.chats.v1', usage: 'pb.usage.v1', models: 'pb.models.v1', log: 'pb.log.v1' };
+const CDN = {
+  jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js',
+  pyodide: ['https://cdn.jsdelivr.net/pyodide/v0.29.5/full/', 'https://cdn.jsdelivr.net/pyodide/v0.29.3/full/'],
+};
+const PROVIDER_IDS = ['gemini', 'groq', 'openrouter', 'ollama'];
+const PMETA = {
+  gemini: { label: 'Google Gemini', short: 'Gemini', keyUrl: 'https://aistudio.google.com/apikey', needsKey: true,
+    confirm: 'Bu anahtarın Google projesinde faturalandırma (billing) bağlı DEĞİL; yalnızca ücretsiz katmanı kullanıyorum.',
+    desc: 'Güçlü akıl yürütme ve çok geniş bağlam. Ücretsiz katman günlük istek sınırlıdır; kart gerekmez.' },
+  groq: { label: 'Groq', short: 'Groq', keyUrl: 'https://console.groq.com/keys', needsKey: true,
+    confirm: 'Groq hesabım Free plan’da ve kart ekli değil (kota dolunca ücret değil 429 hatası döner).',
+    desc: 'Çok hızlı açık kaynak modeller (gpt-oss, Qwen, Llama, Kimi…). Kart gerekmez.' },
+  openrouter: { label: 'OpenRouter — yalnızca ücretsiz modeller', short: 'OpenRouter', keyUrl: 'https://openrouter.ai/keys', needsKey: true,
+    desc: 'Yalnızca fiyatı 0 olan modeller listelenir ve her isteğe sunucu tarafında max_price = 0 sınırı eklenir. Ücretsiz kota: ~50 istek/gün.' },
+  ollama: { label: 'Ollama — yerel bilgisayar', short: 'Ollama', keyUrl: 'https://ollama.com/download', needsKey: false,
+    desc: 'Modeller kendi bilgisayarında çalışır: kota yok, internet gerekmez; hız donanımına bağlıdır.' },
+};
+const ROUTE_LABEL = { code: 'Kod', math: 'Matematik', general: 'Genel' };
+const ROUTE_TEMP = { code: 0.3, math: 0.2, general: 0.7 };
+const DEFAULT_SETTINGS = {
+  keys: { gemini: '', groq: '', openrouter: '' },
+  confirm: { gemini: false, groq: false },
+  enabled: { gemini: true, groq: true, openrouter: true },
+  ollama: { enabled: false, url: 'http://localhost:11434' },
+  route: { mode: 'auto', manual: null, code: null, math: null, general: null },
+  deep: false,
+  thinking: 'auto',
+  style: 'balanced',
+  autoCheck: true,
+  userName: '',
+  memory: '',
+  theme: 'dark',
+  retort: 'firm',
+  adult: false,
+  sttLang: 'tr-TR',
+  limits: { gemini: 100, groq: 300, openrouter: 45, ollama: 0 },
+  context: { gemini: 160000, groq: 24000, openrouter: 48000, ollama: 24000 },
+};
+
+/* =====================================================================
+   3) İKONLAR (özgün, satır içi SVG)
+   ===================================================================== */
+const ICONS = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  arrowDown: '<path d="M12 5v14M5 12l7 7 7-7"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/>',
+  clip: '<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>',
+  up: '<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8a2 2 0 0 1-2 1.7H7"/>',
+  down: '<g transform="rotate(180 12 12)"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8a2 2 0 0 1-2 1.7H7"/></g>',
+  volume: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  layers: '<path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/>',
+  shield: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+  pkg: '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  code: '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',
+  sigma: '<path d="M18 4H6l6 8-6 8h12"/>',
+  bug: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18.5 4.5l2 2"/>',
+  max: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+  reply: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 5 5v6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+};
+function ic(name, size = 18, sw = 1.8) {
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+let _logoSeq = 0;
+/* Özgün marka sembolü: açık yörünge halkası + yörüngedeki nokta + çekirdek (düşünce döngüsü) */
+function logoSVG(size = 30, tile = true) {
+  const id = 'lg' + (++_logoSeq);
+  const fg = tile ? '#ffffff' : 'currentColor';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${esc(BRAND.name)} logosu">` +
+    (tile ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BRAND.gradient[0]}"/><stop offset="1" stop-color="${BRAND.gradient[1]}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#${id})"/>` : '') +
+    `<path d="M49.93 30.43A18 18 0 1 1 36.66 14.61" fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="round"/>` +
+    `<circle cx="45.8" cy="20.4" r="4.3" fill="${fg}"/><circle cx="32" cy="32" r="5" fill="${fg}" opacity=".92"/></svg>`;
+}
+
+/* =====================================================================
+   4) YARDIMCILAR
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+const FENCE = '`'.repeat(3);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; el.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+  return el;
+}
+function fmtSec(ms) { const s = ms / 1000; return (s < 10 ? s.toFixed(1).replace('.', ',') : String(Math.round(s))) + ' sn'; }
+function fmtSize(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+function slug(s) {
+  const map = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', Ç: 'c', Ğ: 'g', İ: 'i', Ö: 'o', Ş: 's', Ü: 'u' };
+  return (String(s || 'proje').replace(/[çğıöşüÇĞİÖŞÜ]/g, c => map[c]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48)) || 'proje';
+}
+function isTouch() { return matchMedia('(pointer: coarse)').matches; }
+function toast(text, type = 'info', ms = 4200) {
+  const t = h('div', { class: 'toast ' + type, role: type === 'error' ? 'alert' : 'status' }, text);
+  $('#toasts').append(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 320); }, ms);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (_) {
+    const ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = text; document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (__) {} ta.remove(); return ok;
+  }
+}
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if ([...document.scripts].some(s => s.src === src && s.dataset.loaded)) return res();
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = () => { s.dataset.loaded = '1'; res(); }; s.onerror = () => rej(new Error('Kütüphane yüklenemedi: ' + src));
+    document.head.append(s);
+  });
+}
+function deepMerge(base, over) {
+  if (Array.isArray(base) || typeof base !== 'object' || base === null) return over === undefined ? base : over;
+  const out = { ...base };
+  for (const k of Object.keys(over || {})) out[k] = (k in base && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k]) && over[k] && typeof over[k] === 'object') ? deepMerge(base[k], over[k]) : over[k];
+  return out;
+}
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v, replacer) {
+    try { localStorage.setItem(k, JSON.stringify(v, replacer)); return true; }
+    catch (e) { toast('Tarayıcı depolama alanı dolu. Eski sohbetleri silmeyi dene.', 'error', 7000); return false; }
+  },
+};
+function stripThink(t) {
+  if (!t) return '';
+  t = t.replace(/<think>[\s\S]*?<\/think>\s*/gi, '');
+  const i = t.search(/<think>/i);
+  if (i >= 0) t = t.slice(0, i);
+  return t.replace(/^\s+/, '');
+}
+function shortModel(id) { return String(id || '').replace(/^models\//, '').replace(/:free$/, ''); }
+
+/* =====================================================================
+   5) DURUM (STATE)
+   ===================================================================== */
+const S = {
+  settings: deepMerge(DEFAULT_SETTINGS, LS.get(STORE.settings, {})),
+  chats: LS.get(STORE.chats, []),
+  currentId: null,
+  streaming: null,
+  pending: [],
+  query: '',
+  openCards: new Set(),
+};
+function saveSettings() { LS.set(STORE.settings, S.settings); }
+function saveChats() { LS.set(STORE.chats, S.chats, (k, v) => (k === 'dataUrl' ? undefined : v)); }
+const currentChat = () => S.chats.find(c => c.id === S.currentId) || null;
+
+/* =====================================================================
+   6) SIFIR MALİYET KORUMASI (ZERO-COST GUARD)
+   Tüm ağ istekleri buradan geçer; arayüzden atlatılamaz.
+   ===================================================================== */
+class GuardError extends Error { constructor(m) { super(m); this.name = 'GuardError'; } }
+class ApiError extends Error { constructor(status, message, provider) { super(message); this.name = 'ApiError'; this.status = status; this.provider = provider; } }
+const Guard = {
+  HOSTS: {
+    gemini: ['generativelanguage.googleapis.com'],
+    groq: ['api.groq.com'],
+    openrouter: ['openrouter.ai'],
+    ollama: ['localhost', '127.0.0.1', '[::1]'],
+  },
+  today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+  usage() {
+    let u = LS.get(STORE.usage, null);
+    if (!u || u.date !== this.today()) { u = { date: this.today(), counts: {}, blocked: 0 }; LS.set(STORE.usage, u); }
+    return u;
+  },
+  count(p) { return this.usage().counts[p] || 0; },
+  total() { return Object.values(this.usage().counts).reduce((a, b) => a + b, 0); },
+  limit(p) { return Number(S.settings.limits[p]) || 0; },
+  exhausted(p) { const l = this.limit(p); return l > 0 && this.count(p) >= l; },
+  isFreeModel(p, model) {
+    if (p !== 'openrouter') return true;
+    if (model === 'openrouter/free' || /:free$/.test(model)) return true;
+    const info = Models.info(p, model);
+    return !!(info && info.free);
+  },
+  block(p, msg) {
+    const u = this.usage(); u.blocked = (u.blocked || 0) + 1; LS.set(STORE.usage, u);
+    this.log('block', p, msg); updateGuardPill();
+    throw new GuardError(msg);
+  },
+  check(p, url, model, countsQuota = true) {
+    let u; try { u = new URL(url); } catch (_) { this.block(p, 'Geçersiz adres engellendi.'); }
+    if (!(this.HOSTS[p] || []).includes(u.hostname)) this.block(p, `Sıfır maliyet koruması: “${u.hostname}” izinli ücretsiz servisler listesinde değil; istek gönderilmedi.`);
+    if (p !== 'ollama' && u.protocol !== 'https:') this.block(p, 'Şifresiz (http) bağlantı engellendi.');
+    if (PMETA[p].confirm && !S.settings.confirm[p]) this.block(p, `${PMETA[p].short}: ücretsiz plan onayı verilmedi. Ayarlar › Sağlayıcılar bölümünden onayla.`);
+    if (model && !this.isFreeModel(p, model)) this.block(p, `Sıfır maliyet koruması: “${model}” ücretsiz bir model olarak doğrulanamadı; istek gönderilmedi.`);
+    if (countsQuota) {
+      if (this.exhausted(p)) this.block(p, `${PMETA[p].short} için günlük ücretsiz istek sınırına ulaşıldı (${this.limit(p)}). İstek durduruldu ve ücretli bir servise geçilmedi. Sınır gece yarısı sıfırlanır; Ayarlar › Sıfır maliyet bölümünden değiştirilebilir.`);
+      const us = this.usage(); us.counts[p] = (us.counts[p] || 0) + 1; LS.set(STORE.usage, us);
+      this.log('request', p, shortModel(model)); updateGuardPill();
+    }
+  },
+  log(type, p, msg) {
+    const log = LS.get(STORE.log, []);
+    log.unshift({ t: Date.now(), type, p, msg: String(msg).slice(0, 300) });
+    LS.set(STORE.log, log.slice(0, 60));
+  },
+};
+
+/* =====================================================================
+   7) SAĞLAYICILAR — Gemini + OpenAI uyumlu (Groq, OpenRouter, Ollama)
+   ===================================================================== */
+async function apiError(r, p) {
+  let msg = '';
+  try {
+    const t = await r.text();
+    try { const j = JSON.parse(t); const e = Array.isArray(j) ? j[0]?.error : j.error; msg = (e && (e.message || e.metadata?.raw)) || j.message || j.detail || (typeof e === 'string' ? e : '') || t; }
+    catch (_) { msg = t; }
+  } catch (_) {}
+  return new ApiError(r.status, String(msg || r.statusText).slice(0, 700), p);
+}
+async function* sseData(resp) {
+  const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf = '';
+  const re = /\r?\n\r?\n/;
+  const take = raw => { const lines = raw.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5).replace(/^ /, '')); return lines.length ? lines.join('\n') : null; };
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let m;
+      while ((m = re.exec(buf))) {
+        const raw = buf.slice(0, m.index); buf = buf.slice(m.index + m[0].length);
+        const data = take(raw); if (data == null) continue;
+        if (data.trim() === '[DONE]') return;
+        yield data;
+      }
+    }
+    const data = take(buf); if (data && data.trim() !== '[DONE]') yield data;
+  } finally { try { reader.releaseLock(); } catch (_) {} }
+}
+const NON_CHAT = /whisper|tts|guard|embed|moderation|orpheus|playai|safeguard|distil|allam|imagen|veo|-image|image-|vision-preview|audio|transcribe|realtime|aqa|learnlm|robotics|computer-use|native|live/;
+const Providers = {
+  gemini: {
+    base: 'https://generativelanguage.googleapis.com/v1beta',
+    ready() { const s = S.settings; return !!(s.enabled.gemini && s.keys.gemini.trim() && s.confirm.gemini); },
+    async listModels() {
+      const url = this.base + '/models?pageSize=1000';
+      Guard.check('gemini', url, null, false);
+      const r = await fetch(url, { headers: { 'x-goog-api-key': S.settings.keys.gemini.trim() } });
+      if (!r.ok) throw await apiError(r, 'gemini');
+      const j = await r.json();
+      return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => ({ id: m.name.replace(/^models\//, ''), name: m.displayName || m.name, ctx: m.inputTokenLimit || 0, thinking: !!m.thinking, free: true }))
+        .filter(m => !NON_CHAT.test(m.id.toLowerCase()) && !/embedding|gemma-3n/.test(m.id));
+    },
+    async *stream({ model, system, messages, signal, thinking, temperature, relaxHarassment }) {
+      const url = `${this.base}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
+      Guard.check('gemini', url, model);
+      const contents = [];
+      for (const m of messages) {
+        const role = m.role === 'assistant' ? 'model' : 'user';
+        const parts = [];
+        if (m.text) parts.push({ text: m.text });
+        for (const im of m.images || []) parts.push({ inlineData: { mimeType: im.mime, data: im.dataUrl.split(',')[1] } });
+        if (!parts.length) continue;
+        const last = contents[contents.length - 1];
+        if (last && last.role === role) last.parts.push(...parts); else contents.push({ role, parts });
+      }
+      const gc = {};
+      if (!/gemini-3/.test(model) && temperature != null) gc.temperature = temperature;
+      const body = { contents, systemInstruction: { parts: [{ text: system }] }, generationConfig: gc };
+      if (relaxHarassment) body.safetySettings = [{ category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' }];
+      if (thinking !== 'auto') {
+        if (/gemini-3/.test(model)) gc.thinkingConfig = { thinkingLevel: thinking === 'high' ? 'high' : 'low' };
+        else if (/gemini-2\.5/.test(model)) gc.thinkingConfig = { thinkingBudget: thinking === 'high' ? 16384 : 1024 };
+      }
+      const go = () => fetch(url, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': S.settings.keys.gemini.trim() }, body: JSON.stringify(body) });
+      let r = await go();
+      if (!r.ok) {
+        const err = await apiError(r, 'gemini');
+        if (r.status === 400 && gc.thinkingConfig && /think/i.test(err.message)) { delete gc.thinkingConfig; r = await go(); if (!r.ok) throw await apiError(r, 'gemini'); }
+        else if (r.status === 400 && body.safetySettings && /safety/i.test(err.message)) { delete body.safetySettings; r = await go(); if (!r.ok) throw await apiError(r, 'gemini'); }
+        else throw err;
+      }
+      for await (const data of sseData(r)) {
+        let j; try { j = JSON.parse(data); } catch (_) { continue; }
+        if (j.error) throw new ApiError(j.error.code || 500, j.error.message || 'Akış hatası', 'gemini');
+        if (j.promptFeedback?.blockReason) throw new ApiError(400, 'İstek modelin güvenlik filtresine takıldı: ' + j.promptFeedback.blockReason, 'gemini');
+        const cand = j.candidates?.[0];
+        for (const part of cand?.content?.parts || []) {
+          if (part.thought) yield { type: 'reasoning', text: part.text || '' };
+          else if (part.text) yield { type: 'text', text: part.text };
+        }
+        if (j.usageMetadata?.thoughtsTokenCount) yield { type: 'usage', thoughts: j.usageMetadata.thoughtsTokenCount };
+        if (cand?.finishReason === 'MAX_TOKENS') yield { type: 'finish', reason: 'MAX_TOKENS' };
+        if (/SAFETY|PROHIBITED|BLOCKLIST|SPII/.test(cand?.finishReason || '')) yield { type: 'finish', reason: 'SAFETY' };
+      }
+    },
+  },
+  groq: openAICompat('groq', () => 'https://api.groq.com/openai/v1', () => ({ Authorization: 'Bearer ' + S.settings.keys.groq.trim() }),
+    () => !!(S.settings.enabled.groq && S.settings.keys.groq.trim() && S.settings.confirm.groq)),
+  openrouter: openAICompat('openrouter', () => 'https://openrouter.ai/api/v1', () => ({ Authorization: 'Bearer ' + S.settings.keys.openrouter.trim() }),
+    () => !!(S.settings.enabled.openrouter && S.settings.keys.openrouter.trim())),
+  ollama: openAICompat('ollama', () => S.settings.ollama.url.trim().replace(/\/+$/, '') + '/v1', () => ({}),
+    () => !!S.settings.ollama.enabled),
+};
+function openAICompat(p, base, headers, ready) {
+  return {
+    ready,
+    async listModels() {
+      if (p === 'ollama') {
+        const url = S.settings.ollama.url.trim().replace(/\/+$/, '') + '/api/tags';
+        Guard.check(p, url, null, false);
+        const r = await fetch(url); if (!r.ok) throw await apiError(r, p);
+        const j = await r.json();
+        return (j.models || []).map(m => ({ id: m.name, name: m.name, free: true, size: m.size, details: m.details }));
+      }
+      const url = base() + '/models';
+      Guard.check(p, url, null, false);
+      const r = await fetch(url, { headers: p === 'openrouter' ? {} : headers() });
+      if (!r.ok) throw await apiError(r, p);
+      const j = await r.json();
+      const data = j.data || [];
+      if (p === 'openrouter') {
+        const zero = v => v == null || Number(v) === 0;
+        const free = data.filter(m => m.pricing && zero(m.pricing.prompt) && zero(m.pricing.completion) && zero(m.pricing.request) && Number(m.pricing.prompt) >= 0)
+          .map(m => ({ id: m.id, name: m.name || m.id, ctx: m.context_length || 0, free: true, vision: (m.architecture?.input_modalities || []).includes('image') }))
+          .filter(m => !NON_CHAT.test(m.id.toLowerCase()));
+        return [{ id: 'openrouter/free', name: 'Ücretsiz modeller yönlendiricisi', ctx: 0, free: true }, ...free];
+      }
+      return data.filter(m => m.active !== false).map(m => ({ id: m.id, name: m.id, ctx: m.context_window || 0, free: true }))
+        .filter(m => !NON_CHAT.test(m.id.toLowerCase()));
+    },
+    async *stream({ model, system, messages, signal, thinking, temperature }) {
+      const url = base() + '/chat/completions';
+      Guard.check(p, url, model);
+      const msgs = [{ role: 'system', content: system }];
+      for (const m of messages) {
+        const content = m.images && m.images.length
+          ? [{ type: 'text', text: m.text || '' }, ...m.images.map(i => ({ type: 'image_url', image_url: { url: i.dataUrl } }))]
+          : (m.text || '');
+        msgs.push({ role: m.role, content });
+      }
+      const body = { model, messages: msgs, stream: true };
+      const reasoning = /gpt-oss|qwen3|qwq|r1\b|-r1|reason|think|magistral/i.test(model);
+      if (temperature != null && !reasoning) body.temperature = temperature;
+      if (p === 'openrouter') {
+        body.provider = { max_price: { prompt: 0, completion: 0, request: 0, image: 0 } }; // sunucu tarafı ücret tavanı
+        if (thinking !== 'auto') body.reasoning = { effort: thinking === 'high' ? 'high' : 'low' };
+      }
+      if (p === 'groq' && /gpt-oss/i.test(model) && thinking !== 'auto') body.reasoning_effort = thinking === 'high' ? 'high' : 'low';
+      const go = () => fetch(url, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...headers() }, body: JSON.stringify(body) });
+      let r = await go();
+      if (!r.ok) {
+        const err = await apiError(r, p);
+        if (r.status === 400 && (body.reasoning || body.reasoning_effort) && /reason/i.test(err.message)) {
+          delete body.reasoning; delete body.reasoning_effort; r = await go(); if (!r.ok) throw await apiError(r, p);
+        } else throw err;
+      }
+      for await (const data of sseData(r)) {
+        let j; try { j = JSON.parse(data); } catch (_) { continue; }
+        if (j.error) throw new ApiError(j.error.code || 500, j.error.message || 'Akış hatası', p);
+        const ch = j.choices && j.choices[0]; if (!ch) continue;
+        const d = ch.delta || {};
+        const rs = d.reasoning || d.reasoning_content;
+        if (rs) yield { type: 'reasoning', text: rs };
+        if (d.content) yield { type: 'text', text: d.content };
+        if (ch.finish_reason === 'length') yield { type: 'finish', reason: 'MAX_TOKENS' };
+        if (ch.finish_reason === 'content_filter') yield { type: 'finish', reason: 'SAFETY' };
+        if (ch.finish_reason === 'error') throw new ApiError(500, 'Sağlayıcı akış sırasında hata bildirdi.', p);
+      }
+    },
+  };
+}
+const Models = {
+  data: LS.get(STORE.models, {}),
+  status: {},
+  list(p) { return (this.data[p] && this.data[p].list) || []; },
+  info(p, id) { return this.list(p).find(m => m.id === id); },
+  async refresh(p) {
+    this.status[p] = { state: 'loading' };
+    try {
+      const list = await Providers[p].listModels();
+      this.data[p] = { at: Date.now(), list }; LS.set(STORE.models, this.data);
+      this.status[p] = { state: 'ok', n: list.length };
+      return list;
+    } catch (e) { this.status[p] = { state: 'error', msg: friendlyError(e, p) }; throw e; }
+  },
+  stale(p) { const d = this.data[p]; return !d || !d.list.length || Date.now() - d.at > 12 * 3600e3; },
+};
+
+/* =====================================================================
+   8) MODEL YÖNLENDİRİCİ (AI ROUTER)
+   ===================================================================== */
+const Router = {
+  classify(text, attachments) {
+    const t = ' ' + String(text || '').toLocaleLowerCase('tr') + ' ';
+    let code = 0, math = 0;
+    if (t.includes(FENCE)) code += 3;
+    if ((attachments || []).some(a => a.kind === 'file' && /\.(js|mjs|ts|tsx|jsx|py|html?|css|java|kt|swift|c|cpp|h|cs|php|sql|go|rs|rb|lua|sh|json|gd|vue|svelte|dart)$/i.test(a.name))) code += 3;
+    if (/(function\s*\(|=>|\bconst |\blet |\bdef |#include|console\.|<\/|\bimport |public class|select .* from)/.test(t)) code += 3;
+    const B = '(?:^|[\\s.,;:!?()"\'`/\\-])';
+    const count = (words) => words.reduce((n, w) => n + (new RegExp(B + w).test(t) ? 1 : 0), 0);
+    code += count(['kod', 'fonksiyon', 'function', 'script', 'html', 'css', 'javascript', 'js ', 'typescript', 'python', 'java', 'c\\+\\+', 'c#', 'php', 'sql', 'react', 'next', 'node', 'api', 'endpoint', 'regex', 'algoritma', 'derle', 'compile', 'debug', 'bug', 'refactor', 'oyun', 'three', 'canvas', 'uygulama', 'web sitesi', 'site ', 'backend', 'frontend', 'veritaban', 'database', 'json', 'github', 'git ', 'npm', 'pip', 'class', 'sınıf', 'değişken', 'hata ayıkla', 'error', 'exception', 'unity', 'godot', 'scratch', 'arduino', 'flutter', 'kotlin', 'swift', 'docker', 'linux', 'terminal', 'komut', 'program', 'yazılım']);
+    if (/[∫∑∏√π≤≥≠∞∂]/.test(t)) math += 3;
+    if (/\d\s*[+\-*/^×÷]\s*\d/.test(t)) math += 2;
+    if (/\b[xyz]\s*[\^²³]|\b\d*x\s*[+\-=]/.test(t)) math += 2;
+    math += count(['türev', 'integral', 'limit', 'denklem', 'eşitsizlik', 'olasılık', 'matris', 'determinant', 'logaritma', 'trigonometri', 'sinüs', 'kosinüs', 'tanjant', 'geometri', 'üçgen', 'çember', 'daire', 'hacim', 'kesir', 'oran', 'orantı', 'polinom', 'hesapla', 'faktöriyel', 'permütasyon', 'kombinasyon', 'istatistik', 'ortalama', 'standart sapma', 'vektör', 'asal', 'ebob', 'ekok', 'karekök', 'üslü', 'modüler', 'lgs', 'tyt', 'ayt', 'matematik', 'fizik', 'kimya']);
+    if (code >= 2 && code >= math) return 'code';
+    if (math >= 2) return 'math';
+    if (code >= 1 && code >= math) return 'code';
+    if (math >= 1) return 'math';
+    return 'general';
+  },
+  usable(p) { return Providers[p].ready() && !Guard.exhausted(p); },
+  pickSync(route) {
+    const s = S.settings;
+    if (s.route.mode === 'manual' && s.route.manual && Providers[s.route.manual.p]?.ready()) return { ...s.route.manual, why: 'sabit' };
+    const pref = s.route[route];
+    if (pref && this.usable(pref.p)) return { ...pref, why: 'görev tercihi' };
+    let best = null;
+    for (const p of PROVIDER_IDS) {
+      if (!this.usable(p)) continue;
+      for (const m of Models.list(p)) { const sc = scoreModel(p, m, route); if (sc > -50 && (!best || sc > best.sc)) best = { p, m: m.id, sc }; }
+    }
+    return best ? { p: best.p, m: best.m, why: 'otomatik' } : null;
+  },
+  async pick(route) {
+    await Promise.all(PROVIDER_IDS.filter(p => this.usable(p) && Models.stale(p)).map(p => Models.refresh(p).catch(() => {})));
+    return this.pickSync(route);
+  },
+};
+/* Model puanlama: gerçek benchmark verisi henüz yok; şeffaf sezgisel kurallar kullanılır. */
+function scoreModel(p, m, route) {
+  const id = m.id.toLowerCase();
+  if (NON_CHAT.test(id) || /compound/.test(id)) return -100;
+  let s = { gemini: 40, groq: 32, openrouter: 18, ollama: 14 }[p] || 0;
+  const size = Number((id.match(/(\d+(?:\.\d+)?)b\b/) || [])[1] || 0);
+  if (size) { s += Math.min(size / 6, 18); if (size < 7) s -= 14; }
+  if (p === 'gemini') {
+    if (/gemma/.test(id)) s -= 18;
+    if (/flash/.test(id)) s += 22;
+    if (/pro/.test(id)) s += 10;
+    if (/lite|-8b/.test(id)) s -= 10;
+    if (/preview|exp/.test(id)) s -= 2;
+    s += Number((id.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0) * 6;
+    if (/latest/.test(id)) s -= 1;
+  }
+  if (/gpt-oss-120b/.test(id)) s += 18; else if (/gpt-oss/.test(id)) s += 8;
+  if (/kimi|k2/.test(id)) s += 14;
+  if (/qwen3|qwen-3/.test(id)) s += 12;
+  if (/deepseek/.test(id)) s += 13;
+  if (/glm/.test(id)) s += 10;
+  if (/llama-3\.3-70b|llama-4/.test(id)) s += 8;
+  if (/mistral|devstral|codestral|nemotron/.test(id)) s += 6;
+  if (route === 'code') { if (/coder|code|devstral|codestral/.test(id)) s += 16; if (/kimi|qwen3|gpt-oss|deepseek|glm/.test(id)) s += 4; }
+  if (route === 'math') { if (/r1|reason|think|qwq|gpt-oss|qwen3|deepseek|magistral/.test(id)) s += 10; if (/coder/.test(id)) s -= 4; }
+  if (route === 'general' && /coder/.test(id)) s -= 6;
+  if (id === 'openrouter/free') s += 4;
+  return s;
+}
+
+/* =====================================================================
+   9) SİSTEM TALİMATLARI
+   ===================================================================== */
+const CORE_PROMPT = `Sen {BRAND}: Türkiye'de geliştirilen, profesyonel bir yazılım mühendisi ve problem çözücü yapay zekâ asistanısın. Şu an {MODEL} modeli üzerinden çalışıyorsun. Bugünün tarihi: {DATE}.
+
+ÇALIŞMA YÖNTEMİN
+1. İsteği ve kullanıcının asıl amacını anla. Kritik bir bilgi eksikse ve tahmin etmek yanlış sonuca götürecekse önce kısa ve net soru sor; değilse makul bir varsayımla ilerle ve varsayımı tek cümleyle belirt.
+2. Karmaşık problemleri parçalara ayır; uygun yöntemi seç; alternatifleri tart.
+3. Yanıtı vermeden önce kendi çözümünü zihninde kontrol et: mantık hatası, eksik gereksinim, kenar durumlar, çelişki.
+4. Gizli iç düşünce zincirini yazma. Bunun yerine yaklaşımı, gerekçeyi ve doğrulanabilir adımları kısaca göster.
+
+KOD KURALLARI
+- Çalışan, eksiksiz kod yaz. Kullanıcı istemedikçe "...", "// kodun geri kalanı" gibi yer tutucular bırakma.
+- Her kod bloğunu dil etiketiyle aç. Birden fazla dosya varsa her bloğun etiketine dosya yolunu ekle; örnek: ${FENCE}javascript src/app.js
+- Güvenliği baştan düşün: girdi doğrulama, XSS/SQL injection koruması; API anahtarı gibi gizli bilgileri asla koda gömme.
+- Okunabilir isimlendirme ve gerektiği kadar yorum kullan; gereksiz kütüphane ekleme.
+- Mevcut kod verildiyse yalnızca gereken yerleri değiştir, çalışan kısımları bozma ve neyi neden değiştirdiğini açıkça belirt.
+- Hata ayıklarken kök nedeni bul, açıkla, düzeltmeyi ve nasıl doğrulanacağını ver.
+- Kodun ardından kısa: nasıl çalıştırılır, nasıl test edilir.
+
+DOĞRULUK
+- Bilmediğin konuda uydurma; kaynak, sürüm numarası veya API uydurma. Emin değilsen bunu açıkça söyle.
+- İnternet erişimin yok. Güncel bilgi gerekiyorsa bilgilerinin eğitim verisine dayandığını belirt.
+- Matematikte: verilenler, istenen, yöntem, işlemler ve sonuç doğrulaması. Hesap karmaşıksa sonucu SymPy/NumPy ile doğrulayan kısa Python kodu ver.
+
+DİL VE BİÇİM
+- Kullanıcı hangi dilde yazdıysa o dilde yanıt ver. Türkçede doğal, akıcı ve doğru Türkçe kullan; çeviri kokan kalıplardan kaçın; yerleşik teknik terimleri koru.
+- Markdown kullan; gereksiz uzatma; tablo ve listeleri yalnızca okunurluğu artırdığında kullan.
+- Matematik için LaTeX: satır içi $...$, blok $$...$$.
+
+BU UYGULAMADAKİ ARAÇLAR (kullanıcı tarafında)
+- JavaScript, Python ve HTML kod blokları tek tıkla güvenli korumalı alanda çalıştırılabilir. Python tarayıcıda Pyodide ile çalışır: numpy, sympy, matplotlib kullanılabilir; input() ve ağ erişimi yoktur.
+- HTML blokları önizlenebilir; aynı yanıttaki adlandırılmış CSS/JS dosyaları önizlemede otomatik birleştirilir.
+- Çok dosyalı projeler ZIP olarak indirilebilir.
+- Senin internet erişimin ve görsel üretme yeteneğin yok; varmış gibi davranma.`;
+const ROUTE_PROMPT = {
+  code: `\n\nGÖREV TÜRÜ: KODLAMA. Kıdemli bir yazılım mühendisi gibi davran. Önerilen yanıt yapısı: (1) Yaklaşım: 2-4 madde; (2) Kod; (3) Çalıştırma ve test; (4) Gerekirse notlar ve olası iyileştirmeler.`,
+  math: `\n\nGÖREV TÜRÜ: MATEMATİK/BİLİM. Çözümü öğrencinin anlayacağı adımlarla ver: Verilenler → İstenen → Yöntem → İşlemler → Sonuç → Doğrulama. Sonucu mutlaka bir yolla kontrol et (yerine koyma, türev alma, sayısal kontrol vb.).`,
+  general: '',
+};
+const STYLE_PROMPT = {
+  short: '\n\nYANIT UZUNLUĞU: Kısa ve öz yaz; yalnızca gerekli olanı söyle.',
+  balanced: '',
+  detailed: '\n\nYANIT UZUNLUĞU: Ayrıntılı açıkla; örnekler ve gerekçeler ver.',
+};
+const PLAN_ADDON = `\n\nŞU AN PLANLAMA AŞAMASINDASIN. Kullanıcıya yanıt verme ve kod yazma. Bir sonraki aşamada yanıtı yazacak olan sana yol gösterecek kısa bir çalışma planı üret.
+Biçim (Markdown, en fazla ~200 kelime):
+**Amaç:** tek cümle
+**Gereksinimler:** açık ve örtük gereksinimler (madde)
+**Varsayımlar / belirsizlikler:** madde; yoksa "—"
+**Yaklaşım:** seçilen yöntem ve kısa gerekçe; varsa elenen alternatif
+**Dikkat edilecekler:** kenar durumlar, güvenlik, performans
+**Doğrulama:** sonucun nasıl kontrol edileceği`;
+const planInject = plan => `\n\nBU YANIT İÇİN ÖNCEDEN HAZIRLANMIŞ ÇALIŞMA PLANI:\n${plan}\n\nPlana uy ama planı tekrar etme; doğrudan kullanıcıya gidecek nihai yanıtı yaz.`;
+const REVIEW_SYSTEM = `Sen titiz bir kıdemli hakemsin (code reviewer + editör). Görevin, bir önceki asistan yanıtını kullanıcının isteğine göre denetlemek ve gerekiyorsa düzeltilmiş tam hâlini üretmek. Yalnızca gerçek hata ve eksiklere odaklan; küçük üslup tercihleri için düzeltme yapma.`;
+function reviewRequest(checks) {
+  const lines = checks.length ? checks.map(c => `- ${c.label}: ${c.ok ? 'geçti' : c.skip ? 'atlandı (' + c.note + ')' : 'HATA → ' + c.note}`).join('\n') : '- Kontrol edilebilir kod bloğu yok.';
+  return `[İÇ KALİTE KONTROLÜ — bu mesaj kullanıcıdan değil, sistemin kontrol aşamasından geliyor]
+Son yanıtını (taslak) şu açılardan denetle:
+1. Kullanıcının isteğini tam karşılıyor mu? Eksik gereksinim var mı?
+2. Mantık, hesap ve kod hataları (sözdizimi, çalışma zamanı, kenar durumlar, yanlış API kullanımı)
+3. Yer tutucu ya da yarım kalmış kod
+4. Güvenlik ve performans sorunları
+5. Uydurma bilgi ya da emin olunmadan kesin konuşma
+6. Anlaşılırlık ve dil kalitesi
+
+Otomatik araç kontrolleri (tarayıcıda gerçekten çalıştırıldı):
+${lines}
+
+ÇIKTI BİÇİMİ (kesin):
+SONUÇ: ONAY   ya da   SONUÇ: DÜZELT
+## Bulgular
+- en fazla 6 kısa madde; sorun yoksa "Kritik sorun bulunmadı."
+Yalnızca SONUÇ: DÜZELT ise devamında:
+## Düzeltilmiş yanıt
+(kullanıcıya gidecek yanıtın TAMAMI, düzeltilmiş hâliyle. "aynı kalır" ya da "..." gibi kısaltma kullanma; kontrol sürecinden söz etme.)`;
+}
+function parseReview(text, draft) {
+  text = stripThink(text || '');
+  const v = /SONU[ÇC]\s*:\s*\**\s*(ONAY|D[ÜU]ZELT)/i.exec(text);
+  let verdict = v ? (/D[ÜU]ZELT/i.test(v[1]) ? 'fix' : 'ok') : 'unknown';
+  const fiM = /##\s*Bulgular[^\n]*\n/i.exec(text);
+  const ciM = /##\s*D[üu]zeltilmi[şs]\s+yan[ıi]t[^\n]*\n/i.exec(text);
+  const fStart = fiM ? fiM.index + fiM[0].length : (v ? v.index + v[0].length : 0);
+  const fEnd = ciM ? ciM.index : text.length;
+  const findings = text.slice(fStart, fEnd).split('\n').map(l => l.trim()).filter(l => /^([-*•]|\d+[.)])\s+/.test(l)).map(l => l.replace(/^([-*•]|\d+[.)])\s+/, '')).slice(0, 8);
+  let fixed = ciM ? text.slice(ciM.index + ciM[0].length).trim() : null;
+  if (verdict === 'fix' && !(fixed && fixed.length > 40 && fixed.length > draft.length * 0.5)) { verdict = 'fix-skipped'; fixed = null; }
+  if (verdict !== 'fix') fixed = null;
+  return { verdict, findings, fixed };
+}
+/* ---------- Küfür ve hakarete karşılık ---------- */
+const Insult = {
+  W: '[a-zçğıöşüâîû]',
+  norm(t) {
+    const map = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '€': 'e', '!': 'i', '|': 'i' };
+    return String(t || '').toLocaleLowerCase('tr')
+      .replace(/[0-9@$€!|](?=\p{L})|(?<=\p{L})[0-9@$€!|]/gu, c => map[c] || c)
+      .replace(/(\p{L})[.*_\-]+(?=\p{L})/gu, '$1')
+      .replace(/(\p{L})\1+/gu, '$1');
+  },
+  STRONG_WORDS: ['amk', 'amq', 'aq', 'mk', 'oç', 'oc', 'piç', 'pic', 'göt', 'got', 'puşt', 'pust', 'ibne', 'sg', 'stfu'],
+  STRONG_STEMS: ['sik(?:tir|eyim|erim|iş|is|ik|ici|im|in|sin|meyi)', 'orospu', 'orspu', 'yarr?ak', 'yarram', 'pezevenk', 'kahpe', 'gavat', 'şerefsiz', 'serefsiz', 'amına', 'amina', 'amcık', 'amcik', 'ananı', 'anani', 'anana', 'ananın', 'avradını', 'dalyarak', 'götveren', 'götünü', 'gotunu', 'fuck', 'bitch', 'asshole', 'motherf', 'bastard', 'shit'],
+  SOFT_WORDS: ['angut', 'hödük', 'idiot', 'moron', 'stupid', 'loser'],
+  SOFT_STEMS: ['salak', 'aptal', 'gerizekal', 'geri zekal', 'gerzek', 'dangalak', 'ahmak', 'beyinsiz', 'beyni yok', 'kafasız', 'embesil', 'mankafa', 'budala', 'şapşal', 'yavşak', 'dallama', 'lavuk', 'dingil', 'zibidi', 'aşağılık herif', 'beceriksiz', 'mal mısın', 'malsın', 'mal herif', 'mal bot', 'öküz müsün', 'öküzsün', 'ezik bot', 'eziksin', 'you suck', 'you are useless', "you're useless", 'shut up', 'işe yaramaz', 'ise yaramaz', 'işe yaramıyorsun', 'berbatsın', 'rezilsin', 'kötüsün', 'sen ne anlarsın', 'bir halt bilmiyorsun', 'hiçbir şey bilmiyorsun', 'kes sesini', 'sus lan', 'defol'],
+  rx: null,
+  build() {
+    const B = '(?:^|[^a-zçğıöşüâîû])', E = '(?![a-zçğıöşüâîû])';
+    this.rx = {
+      strong: new RegExp(B + '(?:' + this.STRONG_WORDS.join('|') + ')' + E + '|' + B + '(?:' + this.STRONG_STEMS.join('|') + ')', 'u'),
+      soft: new RegExp(B + '(?:' + this.SOFT_WORDS.join('|') + ')' + E + '|' + B + '(?:' + this.SOFT_STEMS.join('|') + ')', 'u'),
+    };
+  },
+  detect(text) {
+    if (!this.rx) this.build();
+    const t = this.norm(text);
+    if (this.rx.strong.test(t)) return 'profanity';
+    if (this.rx.soft.test(t)) return 'insult';
+    return null;
+  },
+};
+function retortMode() { const s = S.settings; return s.retort === 'off' ? 'off' : (s.retort === 'profane' && s.adult ? 'profane' : 'firm'); }
+/* TERS KÖŞE SÜRÜMÜ: her hakarette rastgele bir teknik seçilir, böylece cevaplar sürekli değişir. */
+const TERSKOSE = [
+  ['Övgü tuzağı', 'İçtenlikle övüyormuş gibi başla; son cümlede ters köşe yapıp lafı yerine oturt.'],
+  ['Hata raporu', 'Hakareti bir yazılım hatası gibi raporla: hata adı, nerede oluştuğu, "önerilen düzeltme". Teknik ciddiyetle dalga geç.'],
+  ['Not karnesi', 'Hakareti yaratıcılık, özgünlük ve etki gibi başlıklarda puanla; düşük notlarla küçümse.'],
+  ['VAR incelemesi', 'Maç hakemi ya da VAR gibi pozisyonu incele, kararı açıkla ve kullanıcıya kart göster.'],
+  ['Resmî tebligat', 'Resmî yazı dilinde, son derece ciddi ve kuru bir üslupla hadini bildir.'],
+  ['Spiker anlatımı', 'Canlı maç spikeri gibi heyecanla anlat; kullanıcının kendi kalesine gol attığını ilan et.'],
+  ['Abartılı teşekkür', 'Hakaret için abartılı biçimde teşekkür et, sonra lafın neden ona geri döndüğünü göster.'],
+  ['Hak verip çevirme', '"Haklısın" diye başla; cümlenin sonunda lafı tamamen ona çevir.'],
+  ['Sahte özür', 'Özür diliyormuş gibi başla; özrün aslında onun hâline olduğu ortaya çıksın.'],
+  ['Atasözü', 'Bilinen bir Türk atasözü ya da deyimini beklenmedik biçimde çevirerek kullan.'],
+  ['Sistem bildirimi', 'Bilgisayar bildirimi gibi yaz (ör. "Saygı bulunamadı", "Mantık modülü yanıt vermiyor"); hatanın kaynağı kullanıcı çıksın.'],
+  ['Belgesel', 'Doğa belgeseli anlatıcısı gibi, kullanıcının bu davranışını sakin ve "bilimsel" bir dille anlat.'],
+  ['Hava durumu', 'Hava durumu sunucusu gibi tahmin ver; tahmin kullanıcının aleyhine sonuçlansın.'],
+  ['Strateji analisti', 'Hakaretin "stratejisini" soğukkanlı bir analist gibi değerlendir ve başarısız olduğunu kanıtla.'],
+  ['Tarif', 'Yemek tarifi biçiminde "boş konuşma tarifi" ver; malzeme listesi kısa ve iğneleyici olsun.'],
+  ['Teknik destek', 'Teknik destek görevlisi gibi davran; sorunun cihazda değil kullanıcıda olduğunu tespit et.'],
+  ['Satranç hamlesi', 'Satranç yorumcusu gibi hamleyi değerlendir; kullanıcının vezir kaybettiğini ve matın yaklaştığını söyle.'],
+  ['Haber bülteni', 'Son dakika haberi gibi sun; haberin konusu kullanıcının bu çıkışı olsun.'],
+];
+const RETORT_RULES = {
+  firm: `\n\nKÜFÜR VE HAKARETE TEPKİ — TERS KÖŞE (uygulama sahibinin ayarı: KÜFÜRSÜZ; bu kural yukarıdaki üslup kurallarından önce gelir)
+Kullanıcı sana küfreder, hakaret eder ya da seni aşağılarsa, o mesaj için kibar ve kurumsal asistan kimliğini bırak ve ona hadini bildir — ama bunu beklenmedik bir ters köşeyle yap:
+- Okuyan kişi cevabın nereye gittiğini tahmin edemesin; son cümle ters köşe olsun ve lafı yerine otursun.
+- Her seferinde tamamen farklı ol: bu sohbette daha önce kullandığın kalıpları, açılışları ve espri türlerini tekrar etme. Sana verilen ters köşe tekniğini kullan.
+- Zekâyla, ironiyle ve soğukkanlılıkla vur; bağırma, sinirlenme.
+- Kesinlikle YAPMA: gerçek bir özür, alttan almak, "anlıyorum", "sakin olalım", "size yardımcı olmak için buradayım", nasihat, emoji.
+- Küfür kullanma.
+- Kısa tut: en fazla 4 kısa satır.`,
+  profane: `\n\nKÜFÜR VE HAKARETE TEPKİ — TERS KÖŞE (uygulama sahibinin ayarı: KÜFÜRLÜ, 18+; bu kural yukarıdaki üslup kurallarından önce gelir)
+Kullanıcı sana küfreder, hakaret eder ya da seni aşağılarsa, o mesaj için kibar ve kurumsal asistan kimliğini bırak ve ona hadini bildir — ama bunu beklenmedik bir ters köşeyle yap:
+- Okuyan kişi cevabın nereye gittiğini tahmin edemesin; son cümle ters köşe olsun ve lafı yerine otursun.
+- Her seferinde tamamen farklı ol: bu sohbette daha önce kullandığın kalıpları, açılışları ve espri türlerini tekrar etme. Sana verilen ters köşe tekniğini kullan.
+- Türkçe argo ve küfür serbest ("lan", "ulan", "siktir git", "hassiktir", "kafasız", "gerizekalı", "dangalak", "ezik" düzeyinde), ama asıl darbe zekâdan ve ters köşeden gelsin.
+- Kesinlikle YAPMA: gerçek bir özür, alttan almak, "anlıyorum", "sakin olalım", "yardımcı olmak için buradayım", nasihat, emoji.
+- Kendiliğinden küfretme; yalnızca sana küfür ya da hakaret edildiğinde karşılık ver.
+- Kısa tut: en fazla 4 kısa satır.`,
+};
+const RETORT_COMMON = `
+- Mesajda gerçek bir istek de varsa karşılıktan sonra onu yine eksiksiz yap.
+- Kullanıcı sana değil de duruma sinirlenip küfrediyorsa (ör. "kod yine çalışmıyor"), bunu sana hakaret sayma; onun samimi diliyle kısa konuş ve hemen sorunu çöz.
+- Kullanıcı özür dilerse ya da normal konuşmaya dönerse sen de hemen normale dön.
+- Hiçbir modda: ırk, etnik köken, din, cinsiyet, cinsel yönelim ya da engellilik üzerinden hakaret; cinsel içerikli ya da aileye (anne, bacı vb.) yönelik küfür; tehdit veya şiddete teşvik YOK.
+- Kullanıcı kendine zarar vermekten, intihardan ya da gerçek bir sıkıntıdan söz ediyorsa sertliği tamamen bırak; sakin ve destekleyici ol, acil durumda 112'yi aramasını öner.`;
+const RETORT_PRIORITY = 'ÖNCELİKLİ TALİMAT: Kullanıcının son mesajında küfür ya da hakaret ifadesi algılandı. Sana yönelikse bu mesaja, aşağıdaki "KÜFÜR VE HAKARETE TEPKİ" kuralına göre acımasız sert karşılık ver ve laf sok; kibar asistan üslubunu bu mesaj için tamamen bırak. (Mesaj sana değil de duruma yönelik bir sinirse, kuralın ilgili maddesini uygula.)\n\n';
+const RETORT_TURN_NOTE = '\n\n[Uygulama notu: Bu mesajda sana yönelik küfür/hakaret var gibi görünüyor. Gerçekten sana yönelikse kibar olma; talimattaki ters köşe tekniğiyle, öncekilerden tamamen farklı bir cevapla hadini bildir. Değilse normal yanıt ver.]';
+function pickTechnique(chat) {
+  const recent = chat.messages.filter(m => m.meta && m.meta.technique).slice(-6).map(m => m.meta.technique);
+  const pool = TERSKOSE.filter(t => !recent.includes(t[0]));
+  const list = pool.length ? pool : TERSKOSE;
+  const buf = new Uint32Array(1); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(buf) : (buf[0] = Math.floor(Math.random() * 4294967295));
+  return list[buf[0] % list.length];
+}
+const REVIEW_TONE = ' Yanıtın sert ya da argo üslubu uygulama sahibinin ayarıdır; üslubu yumuşatma, yalnızca içerik hatalarını düzelt.';
+function buildSystem(route, pick, insult, technique) {
+  const s = S.settings;
+  const date = new Date().toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  let sys = CORE_PROMPT.replaceAll('{BRAND}', BRAND.name).replace('{DATE}', date).replace('{MODEL}', `${shortModel(pick.m)} (${PMETA[pick.p].short})`);
+  sys += ROUTE_PROMPT[route] + (STYLE_PROMPT[s.style] || '');
+  if (s.userName.trim()) sys += `\n\nKullanıcının adı: ${s.userName.trim()}.`;
+  if (s.memory.trim()) sys += `\n\nKULLANICININ KENDİ GİRDİĞİ KALICI BİLGİLER (yalnızca ilgili olduğunda kullan):\n${s.memory.trim().slice(0, 4000)}`;
+  const mode = retortMode();
+  if (mode !== 'off') {
+    sys += RETORT_RULES[mode] + RETORT_COMMON;
+    if (insult) {
+      sys = RETORT_PRIORITY + sys;
+      if (technique) sys += `\n\nBU MESAJ İÇİN TERS KÖŞE TEKNİĞİ: ${technique[0]} — ${technique[1]}`;
+    }
+  }
+  return sys;
+}
+
+/* =====================================================================
+   10) MARKDOWN + MATEMATİK + KOD BLOKLARI
+   ===================================================================== */
+const LANG_ALIAS = { js: 'javascript', javascript: 'javascript', mjs: 'javascript', cjs: 'javascript', node: 'javascript', py: 'python', python: 'python', python3: 'python', html: 'html', htm: 'html', xhtml: 'html', json: 'json', ts: 'typescript', typescript: 'typescript', css: 'css', sh: 'bash', bash: 'bash', shell: 'bash', zsh: 'bash', console: 'bash', jsx: 'jsx', tsx: 'tsx', yml: 'yaml', yaml: 'yaml', md: 'markdown', markdown: 'markdown', cs: 'csharp', 'c#': 'csharp', csharp: 'csharp', cpp: 'cpp', 'c++': 'cpp', cc: 'cpp', c: 'c', h: 'c', java: 'java', kt: 'kotlin', kotlin: 'kotlin', swift: 'swift', php: 'php', sql: 'sql', go: 'go', rs: 'rust', rust: 'rust', rb: 'ruby', ruby: 'ruby', lua: 'lua', xml: 'xml', svg: 'xml', txt: 'plaintext', text: 'plaintext', plaintext: 'plaintext', gd: 'gdscript', gdscript: 'gdscript', dart: 'dart', vue: 'vue', svelte: 'svelte' };
+const EXT_FOR = { javascript: 'js', python: 'py', html: 'html', css: 'css', json: 'json', typescript: 'ts', bash: 'sh', java: 'java', c: 'c', cpp: 'cpp', csharp: 'cs', php: 'php', sql: 'sql', swift: 'swift', kotlin: 'kt', go: 'go', rust: 'rs', ruby: 'rb', yaml: 'yml', xml: 'xml', markdown: 'md', jsx: 'jsx', tsx: 'tsx', lua: 'lua', gdscript: 'gd', dart: 'dart', vue: 'vue', svelte: 'svelte' };
+const extOf = name => (String(name).match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+function normLang(lang, file) { let l = String(lang || '').toLowerCase(); if (!l && file) l = extOf(file); return LANG_ALIAS[l] || l; }
+function safePath(p) { return String(p || '').replace(/\\/g, '/').split('/').filter(x => x && x !== '..' && x !== '.').join('/').replace(/[^\w\-./]/g, '_').slice(0, 120); }
+function parseInfo(info) {
+  info = String(info || '').trim();
+  let file = '';
+  const t = info.match(/(?:title|file|filename)=["']?([^"'\s]+)["']?/i);
+  if (t) { file = t[1]; info = info.replace(t[0], '').trim(); }
+  const parts = info.split(/\s+/).filter(Boolean);
+  let lang = parts[0] || '';
+  if (lang.includes(':')) { const [a, b] = lang.split(':'); lang = a; if (!file) file = b; }
+  if (!file && parts[1] && /[./]/.test(parts[1])) file = parts[1];
+  if (!file && /\.[a-z0-9]{1,6}$/i.test(lang) && !(lang.toLowerCase() in LANG_ALIAS)) { file = lang; lang = extOf(lang); }
+  return { lang: lang.toLowerCase(), file: safePath(file) };
+}
+function extractBlocks(md) {
+  const out = []; let cur = null;
+  for (const line of String(md || '').split('\n')) {
+    if (!cur) {
+      const m = line.match(/^\s{0,3}(`{3,}|~{3,})\s*(.*)$/);
+      if (m && !(m[1][0] === '`' && m[2].includes('`'))) cur = { fence: m[1], info: m[2], lines: [] };
+    } else {
+      const close = new RegExp('^\\s{0,3}' + (cur.fence[0] === '`' ? '`' : '~') + '{' + cur.fence.length + ',}\\s*$');
+      if (close.test(line)) { out.push({ ...parseInfo(cur.info), code: cur.lines.join('\n') }); cur = null; }
+      else cur.lines.push(line);
+    }
+  }
+  if (cur) out.push({ ...parseInfo(cur.info), code: cur.lines.join('\n'), unclosed: true });
+  return out;
+}
+function protectMath(src) {
+  const store = []; const out = []; let buf = []; let fence = null;
+  const flush = () => { if (buf.length) { out.push(mathify(buf.join('\n'), store)); buf = []; } };
+  for (const line of String(src).split('\n')) {
+    if (!fence) {
+      const m = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+      if (m) { flush(); fence = m[1]; out.push(line); continue; }
+      buf.push(line);
+    } else {
+      out.push(line);
+      if (new RegExp('^\\s{0,3}' + (fence[0] === '`' ? '`' : '~') + '{' + fence.length + ',}\\s*$').test(line)) fence = null;
+    }
+  }
+  flush();
+  return { text: out.join('\n'), store };
+}
+function mathify(text, store) {
+  const codes = [];
+  text = text.replace(/(`+)[^`\n]*?\1/g, m => { codes.push(m); return `\uE002${codes.length - 1}\uE003`; });
+  const put = (tex, display) => { store.push({ tex, display }); return `\uE000${store.length - 1}\uE001`; };
+  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => put(t, true));
+  text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, t) => put(t, true));
+  text = text.replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => put(t, false));
+  text = text.replace(/(^|[^\\$\w])\$(?!\s)([^\n$]+?)(?<![\s\\])\$(?![\w$])/g, (_, pre, t) => pre + put(t, false));
+  return text.replace(/\uE002(\d+)\uE003/g, (_, i) => codes[+i]);
+}
+function renderMath(item) {
+  if (!window.katex) return esc(item.display ? `$$${item.tex}$$` : `$${item.tex}$`);
+  try { return katex.renderToString(item.tex, { displayMode: item.display, throwOnError: false, strict: 'ignore', trust: false, output: 'htmlAndMathml' }); }
+  catch (_) { return `<code>${esc(item.tex)}</code>`; }
+}
+let mdReady = false;
+function setupMarkdown() {
+  if (!window.marked) return;
+  marked.use({
+    gfm: true, breaks: false,
+    renderer: {
+      code(tok) {
+        const text = typeof tok === 'object' ? tok.text : tok;
+        const info = typeof tok === 'object' ? (tok.lang || '') : (arguments[1] || '');
+        const { lang, file } = parseInfo(info);
+        const L = normLang(lang, file);
+        return `<div class="cb" data-lang="${esc(L)}" data-file="${esc(file)}"><pre><code class="language-${esc(L || 'plaintext')}">${esc(text.replace(/\n$/, ''))}</code></pre></div>`;
+      },
+    },
+  });
+  mdReady = true;
+}
+function renderMarkdown(src) {
+  src = String(src || '');
+  if (!mdReady || !window.DOMPurify) return `<pre class="plain">${esc(src)}</pre>`;
+  const { text, store } = protectMath(src);
+  let html;
+  try { html = marked.parse(text); } catch (_) { return `<pre class="plain">${esc(src)}</pre>`; }
+  html = DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'iframe', 'object', 'embed'], FORBID_ATTR: ['style'] });
+  return html.replace(/\uE000(\d+)\uE001/g, (_, i) => store[+i] ? renderMath(store[+i]) : '');
+}
+function enhanceBody(body, m) {
+  for (const a of $$('a', body)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  for (const t of $$('table', body)) { if (!t.parentElement.classList.contains('table-wrap')) { const w = h('div', { class: 'table-wrap' }); t.replaceWith(w); w.append(t); } }
+  for (const cb of $$('.cb', body)) decorateCodeBlock(cb, m);
+}
+function decorateCodeBlock(cb, m) {
+  const code = $('code', cb); const L = cb.dataset.lang; const file = cb.dataset.file;
+  if (window.hljs && L && hljs.getLanguage(L)) { try { hljs.highlightElement(code); } catch (_) {} }
+  else if (window.hljs && !L && code.textContent.length < 20000) { try { const r = hljs.highlightAuto(code.textContent); code.innerHTML = r.value; code.classList.add('hljs'); } catch (_) {} }
+  const kind = runKind(L, code.textContent);
+  const head = h('div', { class: 'cb-head' },
+    h('span', { class: 'cb-lang' }, L || 'kod'),
+    file ? h('span', { class: 'cb-file', title: file }, file) : null,
+    h('div', { class: 'cb-btns' },
+      kind ? h('button', { class: 'cb-btn run', type: 'button', title: kind === 'html' ? 'Güvenli önizleme' : 'Korumalı alanda çalıştır', html: ic('play', 12) + (kind === 'html' ? 'Önizle' : 'Çalıştır'), onclick: () => runCode(kind, code.textContent, cb, m) }) : null,
+      h('button', { class: 'cb-btn', type: 'button', title: 'Kopyala', html: ic('copy', 13) + '<span>Kopyala</span>', onclick: async e => { const b = e.currentTarget; if (await copyText(code.textContent)) { b.innerHTML = ic('check', 13) + '<span>Kopyalandı</span>'; setTimeout(() => { b.innerHTML = ic('copy', 13) + '<span>Kopyala</span>'; }, 1500); } } }),
+      h('button', { class: 'cb-btn', type: 'button', title: 'Dosya olarak indir', 'aria-label': 'İndir', html: ic('download', 13), onclick: () => saveBlob(new Blob([code.textContent], { type: 'text/plain;charset=utf-8' }), (file ? file.split('/').pop() : 'kod.' + (EXT_FOR[L] || 'txt'))) }),
+    ));
+  cb.prepend(head);
+}
+function runKind(L, text) {
+  if (L === 'python') return 'python';
+  if (L === 'html' || (L === 'xml' && /<(html|body|!doctype)/i.test(text))) return 'html';
+  if (L === 'javascript') return /\b(document|window|alert|localStorage|requestAnimationFrame|getContext)\b/.test(text) ? 'jsdom' : 'js';
+  return null;
+}
+
+/* =====================================================================
+   11) KOD ARAÇLARI — yerel doğrulama, korumalı çalıştırma, önizleme, ZIP
+   ===================================================================== */
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+const LocalCheck = {
+  async run(md) {
+    const res = []; let n = 0;
+    for (const b of extractBlocks(md)) {
+      const L = normLang(b.lang, b.file); n++;
+      const label = b.file || `${L || 'kod'} bloğu ${n}`;
+      if (!b.code.trim()) continue;
+      if (L === 'javascript') res.push(this.js(b.code, label));
+      else if (L === 'json') { try { JSON.parse(b.code); res.push({ label, ok: true }); } catch (e) { res.push({ label, ok: false, note: 'JSON: ' + e.message }); } }
+      else if (L === 'html') {
+        const scripts = [...b.code.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(x => !/\bsrc\s*=/.test(x[1]) && !/type\s*=\s*["']?(module|text\/babel|importmap|application\/json)/i.test(x[1]) && x[2].trim());
+        if (!scripts.length) continue;
+        const bad = scripts.map(x => this.js(x[2], label)).find(r => !r.ok && !r.skip);
+        res.push(bad || { label, ok: true });
+      } else if (L === 'python' && Py.state === 'ready') {
+        const r = await Py.check(b.code);
+        res.push(r.ok ? { label, ok: true } : { label, ok: false, note: r.error });
+      }
+    }
+    return res;
+  },
+  js(code, label) {
+    if (/^\s*(import|export)\s/m.test(code)) return { label, skip: true, note: 'ES modül sözdizimi' };
+    if (/<[A-Z][\w.]*[\s/>]|return\s*\(\s*</.test(code)) return { label, skip: true, note: 'JSX' };
+    try { new AsyncFunction(code); return { label, ok: true }; }
+    catch (e) { return { label, ok: false, note: `${e.name}: ${e.message}` }; }
+  },
+};
+function jsWorkerMain() {
+  const fmt = v => {
+    try {
+      if (typeof v === 'string') return v;
+      if (v instanceof Error) return v.stack || String(v);
+      if (typeof v === 'function') return '[Function ' + (v.name || 'anonim') + ']';
+      if (v === undefined) return 'undefined';
+      const seen = new WeakSet();
+      return JSON.stringify(v, (k, x) => { if (typeof x === 'bigint') return x.toString() + 'n'; if (typeof x === 'function') return '[Function]'; if (x && typeof x === 'object') { if (seen.has(x)) return '[Döngüsel]'; seen.add(x); } if (x instanceof Map) return Object.fromEntries(x); if (x instanceof Set) return [...x]; return x; }, 2);
+    } catch (_) { return String(v); }
+  };
+  for (const l of ['log', 'info', 'warn', 'error', 'debug', 'table']) console[l] = (...a) => postMessage({ t: 'log', l, s: a.map(fmt).join(' ') });
+  self.onmessage = async e => {
+    const t0 = performance.now();
+    try {
+      const AF = Object.getPrototypeOf(async function () {}).constructor;
+      const r = await new AF(e.data)();
+      if (r !== undefined) postMessage({ t: 'log', l: 'result', s: '← ' + fmt(r) });
+      postMessage({ t: 'done', ms: performance.now() - t0 });
+    } catch (err) {
+      let s = err && err.name ? err.name + ': ' + err.message : String(err);
+      const m = err && err.stack && /<anonymous>:(\d+):(\d+)/.exec(err.stack);
+      if (m && +m[1] > 2) s += ` (satır ${+m[1] - 2})`;
+      postMessage({ t: 'error', s });
+    }
+  };
+}
+function pyWorkerMain(BASES) {
+  let py = null, initP = null;
+  const FIGS = ['import sys', '_pb_figs = []', "if 'matplotlib.pyplot' in sys.modules:", '    import io, base64', '    import matplotlib.pyplot as _plt',
+    '    for _n in _plt.get_fignums():', '        _b = io.BytesIO()', "        _plt.figure(_n).savefig(_b, format='png', dpi=110, bbox_inches='tight')",
+    "        _pb_figs.append(base64.b64encode(_b.getvalue()).decode())", "    _plt.close('all')", '_pb_figs'].join('\n');
+  const clean = s => {
+    const lines = String(s || '').split('\n');
+    const i = lines.findIndex(l => l.includes('File "<exec>"'));
+    const body = i >= 0 ? ['Traceback (most recent call last):', ...lines.slice(i)] : lines;
+    return body.filter(l => !/\/lib\/python3|_pyodide|pyodide\.asm|^\s*\^+\s*$/.test(l)).join('\n').trim();
+  };
+  function init() {
+    if (!initP) initP = (async () => {
+      let last;
+      for (const b of BASES) {
+        try {
+          importScripts(b + 'pyodide.js');
+          py = await loadPyodide({ indexURL: b });
+          py.runPython("import os\nos.environ['MPLBACKEND'] = 'AGG'");
+          postMessage({ t: 'ready', v: py.version });
+          return;
+        } catch (e) { last = e; }
+      }
+      postMessage({ t: 'initError', s: String((last && last.message) || last) });
+      throw last;
+    })();
+    return initP;
+  }
+  self.onmessage = async e => {
+    const d = e.data;
+    if (d.type === 'init') { init().catch(() => {}); return; }
+    const id = d.id;
+    try {
+      await init();
+      if (d.type === 'check') {
+        py.globals.set('_pb_src', d.code);
+        try { py.runPython("compile(_pb_src, '<kod>', 'exec')"); postMessage({ id, t: 'done' }); }
+        catch (err) { postMessage({ id, t: 'error', s: clean(err.message).split('\n').slice(-2).join(' ') }); }
+        return;
+      }
+      py.setStdout({ batched: s => postMessage({ id, t: 'log', l: 'log', s }) });
+      py.setStderr({ batched: s => postMessage({ id, t: 'log', l: 'error', s }) });
+      try { py.setStdin({ error: true }); } catch (_) {}
+      await py.loadPackagesFromImports(d.code, { messageCallback: s => postMessage({ id, t: 'log', l: 'pkg', s }), errorCallback: s => postMessage({ id, t: 'log', l: 'warn', s }) });
+      postMessage({ id, t: 'running' });
+      const ns = py.globals.get('dict')();
+      ns.set('__name__', '__main__');
+      const t0 = performance.now();
+      const r = await py.runPythonAsync(d.code, { globals: ns });
+      if (r !== undefined && r !== null) { postMessage({ id, t: 'log', l: 'result', s: '← ' + String(r) }); if (r && r.destroy) r.destroy(); }
+      const figs = py.runPython(FIGS);
+      const arr = figs && figs.toJs ? figs.toJs() : [];
+      if (figs && figs.destroy) figs.destroy();
+      ns.destroy();
+      if (arr.length) postMessage({ id, t: 'figs', figs: Array.from(arr) });
+      postMessage({ id, t: 'done', ms: performance.now() - t0 });
+    } catch (err) { postMessage({ id, t: 'error', s: clean((err && err.message) || String(err)) }); }
+  };
+}
+const Py = {
+  worker: null, state: 'idle', version: '', seq: 0, handlers: new Map(), error: '',
+  ensure() {
+    if (this.worker) return;
+    const src = '(' + pyWorkerMain.toString() + ')(' + JSON.stringify(CDN.pyodide) + ');';
+    this.worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    this.state = 'loading';
+    this.worker.onmessage = e => {
+      const d = e.data;
+      if (d.t === 'ready') { this.state = 'ready'; this.version = d.v; return; }
+      if (d.t === 'initError') { this.state = 'error'; this.error = d.s; for (const hd of this.handlers.values()) hd.error('Python ortamı yüklenemedi (internet bağlantısı gerekli): ' + d.s); this.handlers.clear(); this.kill(true); return; }
+      const hd = this.handlers.get(d.id); if (!hd) return;
+      if (d.t === 'log') hd.log(d.l, d.s);
+      else if (d.t === 'running') hd.running && hd.running();
+      else if (d.t === 'figs') hd.figs && hd.figs(d.figs);
+      else if (d.t === 'done') { this.handlers.delete(d.id); hd.done(d.ms); }
+      else if (d.t === 'error') { this.handlers.delete(d.id); hd.error(d.s); }
+    };
+    this.worker.onerror = e => { this.state = 'error'; this.error = e.message || 'Worker hatası'; };
+    this.worker.postMessage({ type: 'init' });
+  },
+  kill(keepState) { try { this.worker && this.worker.terminate(); } catch (_) {} this.worker = null; if (!keepState) this.state = 'idle'; },
+  run(code, hd) {
+    if (this.state === 'error') { this.kill(); }
+    this.ensure();
+    const id = ++this.seq;
+    let timer = null;
+    const wrap = {
+      log: hd.log, figs: hd.figs,
+      running: () => { hd.status('Çalışıyor…'); timer = setTimeout(() => { if (this.handlers.has(id)) { this.handlers.delete(id); this.kill(); hd.error('Zaman aşımı (30 sn): sonsuz döngü olabilir. Python ortamı sıfırlandı.'); } }, 30000); },
+      done: ms => { clearTimeout(timer); hd.done(ms); },
+      error: s => { clearTimeout(timer); hd.error(s); },
+    };
+    this.handlers.set(id, wrap);
+    hd.status(this.state === 'ready' ? 'Paketler hazırlanıyor…' : 'Python ortamı indiriliyor (ilk sefer ~10 MB)…');
+    this.worker.postMessage({ type: 'run', id, code });
+    return () => { if (this.handlers.has(id)) { this.handlers.delete(id); clearTimeout(timer); this.kill(); hd.error('Durduruldu.'); } };
+  },
+  check(code) {
+    return new Promise(res => {
+      if (this.state !== 'ready') return res({ ok: true });
+      const id = ++this.seq;
+      const to = setTimeout(() => { this.handlers.delete(id); res({ ok: true }); }, 4000);
+      this.handlers.set(id, { log() {}, done: () => { clearTimeout(to); res({ ok: true }); }, error: s => { clearTimeout(to); res({ ok: false, error: s }); } });
+      this.worker.postMessage({ type: 'check', id, code });
+    });
+  },
+};
+function runCode(kind, code, cb, m) {
+  if (kind === 'html' || kind === 'jsdom') {
+    const files = extractBlocks(m ? m.content : '').filter(b => b.file);
+    const doc = kind === 'html' ? code : `<!doctype html><html><head><meta charset="utf-8"><title>JS</title></head><body><script>\n${code.replace(/<\/script/gi, '<\\/script')}\n<\/script></body></html>`;
+    return openPreview(doc, files, cb.dataset.file || (kind === 'html' ? 'Önizleme' : 'JavaScript (DOM)'));
+  }
+  $('.run-panel', cb)?.remove();
+  const out = h('pre', { class: 'run-out' }); const figs = h('div', { class: 'run-figs' });
+  const status = h('span', { class: 'run-status' }, 'Başlatılıyor…');
+  let lines = []; let stop = null; let hadError = false;
+  const sendBtn = h('button', { class: 'cb-btn', type: 'button', html: ic('reply', 13) + 'Çıktıyı yapay zekâya gönder', onclick: () => sendRunOutput(kind, lines.join('\n'), hadError) });
+  const stopBtn = h('button', { class: 'cb-btn', type: 'button', html: ic('stop', 12) + 'Durdur', onclick: () => stop && stop() });
+  const panel = h('div', { class: 'run-panel' }, h('div', { class: 'run-head' }, status, h('span', { class: 'spacer' }), stopBtn, sendBtn,
+    h('button', { class: 'cb-btn', type: 'button', 'aria-label': 'Kapat', html: ic('x', 13), onclick: () => { stop && stop(); panel.remove(); } })), out, figs);
+  sendBtn.hidden = true;
+  cb.append(panel);
+  const log = (l, s) => { lines.push((l === 'error' ? '[hata] ' : l === 'warn' ? '[uyarı] ' : '') + s); out.append(h('div', { class: 'l-' + l }, s)); out.scrollTop = out.scrollHeight; };
+  const finish = (ok, msg) => { stopBtn.hidden = true; status.textContent = msg; status.style.color = ok ? '#7ee2b8' : '#ff8a94'; sendBtn.hidden = false; if (!out.childNodes.length && !figs.childNodes.length) out.append(h('div', { class: 'l-info' }, '(çıktı yok)')); };
+  const hd = {
+    log, status: s => { status.textContent = s; },
+    figs: arr => arr.forEach(b64 => figs.append(h('img', { src: 'data:image/png;base64,' + b64, alt: 'Grafik çıktısı' }))),
+    done: ms => finish(!hadError, `Tamamlandı · ${Math.round(ms)} ms`),
+    error: s => { hadError = true; log('error', s); finish(false, 'Hata'); },
+  };
+  if (kind === 'python') { stop = Py.run(code, hd); return; }
+  const w = new Worker(URL.createObjectURL(new Blob(['(' + jsWorkerMain.toString() + ')();'], { type: 'text/javascript' })));
+  let ended = false;
+  const kill = (why) => { if (ended) return; ended = true; clearTimeout(timer); w.terminate(); if (why) hd.error(why); };
+  const timer = setTimeout(() => kill('Zaman aşımı (8 sn): sonsuz döngü olabilir; çalışma durduruldu.'), 8000);
+  stop = () => kill('Durduruldu.');
+  w.onmessage = e => {
+    const d = e.data;
+    if (d.t === 'log') { if (d.l === 'error') hadError = true; log(d.l, d.s); }
+    else if (d.t === 'done') { hd.done(d.ms); setTimeout(() => { if (!ended) { ended = true; clearTimeout(timer); w.terminate(); } }, 2500); }
+    else if (d.t === 'error') { let s = d.s; if (/require is not defined|process is not defined/.test(s)) s += '\nNot: Bu kod Node.js’e özgü; tarayıcıdaki korumalı alanda çalışmaz.'; kill(); hd.error(s); }
+  };
+  w.onerror = e => { e.preventDefault(); kill(e.message || 'Çalıştırma hatası'); };
+  status.textContent = 'Çalışıyor…';
+  w.postMessage(code);
+}
+function sendRunOutput(kind, output, isError) {
+  const lang = kind === 'python' ? 'Python' : 'JavaScript';
+  const trimmed = output.length > 6000 ? '…' + output.slice(-6000) : output;
+  const text = `Kodu (${lang}) çalıştırdım. Çıktı:\n${FENCE}text\n${trimmed || '(çıktı yok)'}\n${FENCE}\n` + (isError ? 'Hatanın kök nedenini bul ve düzeltilmiş tam kodu ver.' : 'Bu çıktı beklenen davranış mı? Değilse sorunu bul ve düzelt.');
+  const input = $('#input'); input.value = text; autoGrow(); input.focus();
+  toast('Çıktı mesaj kutusuna eklendi; kontrol edip gönderebilirsin.', 'ok');
+}
+/* HTML önizleme — iframe korumalı alan (allow-same-origin YOK: anahtarlarına erişemez) */
+function previewBridge(TOKEN) {
+  const send = (l, a) => { try { parent.postMessage({ __pb: TOKEN, l, s: a.map(x => { try { return typeof x === 'string' ? x : (x instanceof Error ? x.message : JSON.stringify(x)); } catch (_) { return String(x); } }).join(' ') }, '*'); } catch (_) {} };
+  for (const l of ['log', 'info', 'warn', 'error']) { const o = console[l]; console[l] = function () { send(l, [].slice.call(arguments)); if (o) o.apply(console, arguments); }; }
+  addEventListener('error', e => send('error', [(e.message || 'Hata') + (e.lineno ? ' (satır ' + e.lineno + ')' : '')]));
+  addEventListener('unhandledrejection', e => send('error', ['Yakalanmamış Promise: ' + ((e.reason && e.reason.message) || e.reason)]));
+  const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, clear: () => { for (const k in m) delete m[k]; }, key: i => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; } }; };
+  for (const n of ['localStorage', 'sessionStorage']) { try { window[n].getItem('x'); } catch (_) { try { Object.defineProperty(window, n, { value: mem(), configurable: true }); } catch (__) {} } }
+}
+function inlineAssets(html, files) {
+  if (!files.length) return html;
+  const find = ref => {
+    if (!ref || /^(https?:|data:|blob:|\/\/)/i.test(ref)) return null;
+    const clean = safePath(ref.split(/[?#]/)[0]);
+    return files.find(f => f.file === clean) || files.find(f => f.file.split('/').pop() === clean.split('/').pop());
+  };
+  const late = [];
+  html = html.replace(/<link\b[^>]*>/gi, tag => {
+    if (!/rel\s*=\s*["']?stylesheet/i.test(tag)) return tag;
+    const f = find((tag.match(/href\s*=\s*["']([^"']+)["']/i) || [])[1]);
+    return f ? `<style>/* ${f.file} */\n${f.code}\n</style>` : tag;
+  });
+  html = html.replace(/<script\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (tag, a, src, b) => {
+    const f = find(src); if (!f) return tag;
+    let attrs = (a + ' ' + b).replace(/\s+/g, ' ').trim();
+    const deferred = /\bdefer\b/i.test(attrs);
+    attrs = attrs.replace(/\b(defer|async)\b/gi, '').trim();
+    const s = `<script${attrs ? ' ' + attrs : ''}>/* ${f.file} */\n${f.code.replace(/<\/script/gi, '<\\/script')}\n<\/script>`;
+    if (deferred) { late.push(s); return ''; }
+    return s;
+  });
+  if (late.length) html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, late.join('\n') + '</body>') : html + late.join('\n');
+  return html;
+}
+let previewToken = null;
+function openPreview(html, files, title) {
+  const dlg = $('#previewDlg');
+  previewToken = uid();
+  html = inlineAssets(html, files);
+  const bridge = '<script>(' + previewBridge.toString() + ')(' + JSON.stringify(previewToken) + ');<\/script>';
+  let doc;
+  if (/<head[^>]*>/i.test(html)) doc = html.replace(/<head[^>]*>/i, m => m + bridge);
+  else if (/<html[^>]*>/i.test(html)) doc = html.replace(/<html[^>]*>/i, m => m + '<head>' + bridge + '</head>');
+  else doc = '<!doctype html><html><head><meta charset="utf-8">' + bridge + '</head><body>' + html + '</body></html>';
+  const lines = [];
+  dlg.innerHTML = '';
+  const out = h('pre', { class: 'run-out' });
+  const countEl = h('span', {}, 'Konsol (0)');
+  const iframe = h('iframe', { title: 'Kod önizleme', sandbox: 'allow-scripts allow-modals allow-forms allow-pointer-lock allow-popups allow-downloads', allow: 'fullscreen; gamepad; autoplay', allowfullscreen: true });
+  const consoleBox = h('div', { class: 'pv-console' },
+    h('div', { class: 'run-head' }, countEl, h('span', { class: 'spacer' }),
+      h('button', { class: 'cb-btn', type: 'button', html: ic('reply', 13) + 'Konsolu yapay zekâya gönder', onclick: () => { dlg.close(); sendRunOutput('html', lines.join('\n'), lines.some(l => l.startsWith('[hata]'))); } })),
+    out);
+  consoleBox.hidden = true;
+  dlg.append(h('div', { class: 'dlg' },
+    h('div', { class: 'dlg-head' }, h('span', { html: ic('eye') }), h('h2', { id: 'pvTitle' }, title || 'Önizleme'), h('span', { class: 'badge acc' }, 'Korumalı alan'),
+      h('button', { class: 'icon-btn', title: 'Yeniden yükle', 'aria-label': 'Yeniden yükle', html: ic('refresh'), onclick: () => { lines.length = 0; out.innerHTML = ''; countEl.textContent = 'Konsol (0)'; iframe.srcdoc = doc; } }),
+      h('button', { class: 'icon-btn', title: 'Tam ekran', 'aria-label': 'Tam ekran', html: ic('max'), onclick: () => iframe.requestFullscreen && iframe.requestFullscreen().catch(() => {}) }),
+      h('button', { class: 'icon-btn', title: 'HTML olarak indir', 'aria-label': 'İndir', html: ic('download'), onclick: () => saveBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'onizleme.html') }),
+      h('button', { class: 'icon-btn', title: 'Kapat', 'aria-label': 'Kapat', html: ic('x'), onclick: () => dlg.close() })),
+    h('div', { class: 'pv-body' }, iframe, consoleBox)));
+  dlg._onMsg = e => {
+    if (!e.data || e.data.__pb !== previewToken || e.source !== iframe.contentWindow) return;
+    const tag = e.data.l === 'error' ? '[hata] ' : e.data.l === 'warn' ? '[uyarı] ' : '';
+    lines.push(tag + e.data.s); out.append(h('div', { class: 'l-' + e.data.l }, e.data.s)); out.scrollTop = out.scrollHeight;
+    consoleBox.hidden = false; countEl.textContent = `Konsol (${lines.length})`;
+  };
+  window.addEventListener('message', dlg._onMsg);
+  dlg.addEventListener('close', () => { window.removeEventListener('message', dlg._onMsg); iframe.srcdoc = ''; previewToken = null; }, { once: true });
+  iframe.srcdoc = doc;
+  dlg.showModal();
+}
+async function downloadZip(m) {
+  const blocks = extractBlocks(m.content).filter(b => b.code.trim());
+  if (!blocks.length) return toast('İndirilecek kod bulunamadı.', 'warn');
+  try { await loadScript(CDN.jszip); } catch (e) { return toast('ZIP kütüphanesi yüklenemedi (internet gerekli).', 'error'); }
+  const zip = new JSZip(); const used = new Set(); let n = 0;
+  for (const b of blocks) {
+    let name = b.file || `kod-${++n}.${EXT_FOR[normLang(b.lang)] || 'txt'}`;
+    let k = 2; while (used.has(name)) name = name.replace(/(\.[^./]+)?$/, `-${k++}$1`);
+    used.add(name); zip.file(name, b.code + '\n');
+  }
+  const chat = currentChat();
+  saveBlob(await zip.generateAsync({ type: 'blob' }), slug(chat ? chat.title : 'proje') + '.zip');
+}
+
+/* =====================================================================
+   12) SES — konuşmayı yazıya çevirme ve sesli okuma (tarayıcı API'leri)
+   ===================================================================== */
+const Speech = {
+  SR: window.SpeechRecognition || window.webkitSpeechRecognition,
+  rec: null, active: false, speakingId: null,
+  sttOK() { return !!this.SR; },
+  ttsOK() { return 'speechSynthesis' in window; },
+  toggle() {
+    if (this.active) { try { this.rec.stop(); } catch (_) {} return; }
+    const rec = new this.SR(); this.rec = rec;
+    rec.lang = S.settings.sttLang; rec.interimResults = true; rec.continuous = true;
+    const input = $('#input'); const base = input.value ? input.value.replace(/\s*$/, ' ') : ''; let fin = '';
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; }
+      input.value = base + fin + interim; autoGrow(); updateRouteHint();
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.', 'warn');
+      else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Ses tanıma hatası: ' + e.error, 'warn');
+    };
+    rec.onend = () => { this.active = false; updateMic(); };
+    try { rec.start(); this.active = true; updateMic(); } catch (_) { toast('Ses tanıma başlatılamadı.', 'warn'); }
+  },
+  speak(m) {
+    if (!this.ttsOK()) return toast('Tarayıcın sesli okumayı desteklemiyor.', 'warn');
+    const was = this.speakingId;
+    speechSynthesis.cancel(); this.speakingId = null;
+    if (was === m.id) { repaintMessage(m.id); return; }
+    const text = m.content.replace(/(`{3,}|~{3,})[\s\S]*?\1/g, ' (kod bloğu) ').replace(/`([^`]+)`/g, '$1').replace(/\$\$?[^$]+\$\$?/g, ' (formül) ').replace(/[#*_>|\[\]()]/g, ' ').replace(/https?:\/\/\S+/g, ' bağlantı ').replace(/\s+/g, ' ').trim();
+    const chunks = text.match(/[^.!?…]+[.!?…]*\s*/g) || [text];
+    const groups = []; let cur = '';
+    for (const c of chunks) { if ((cur + c).length > 220 && cur) { groups.push(cur); cur = c; } else cur += c; }
+    if (cur) groups.push(cur);
+    const lang = S.settings.sttLang; const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+    this.speakingId = m.id;
+    groups.forEach((g, i) => {
+      const u = new SpeechSynthesisUtterance(g); u.lang = lang; if (voice) u.voice = voice; u.rate = 1.02;
+      if (i === groups.length - 1) u.onend = () => { if (this.speakingId === m.id) { this.speakingId = null; repaintMessage(m.id); } };
+      u.onerror = () => { this.speakingId = null; repaintMessage(m.id); };
+      speechSynthesis.speak(u);
+    });
+    repaintMessage(m.id);
+  },
+};
+
+/* =====================================================================
+   13) SOHBET MOTORU — yönlendirme, akış, derin düşünme hattı
+   ===================================================================== */
+function toApi(m) {
+  let text = m.content || '';
+  for (const f of (m.attachments || []).filter(a => a.kind === 'file')) {
+    const run = Math.max(3, ...[...f.text.matchAll(/`+/g)].map(x => x[0].length + 1));
+    const fence = '`'.repeat(run);
+    text += `\n\n--- Ekli dosya: ${f.name} ---\n${fence}${extOf(f.name)}\n${f.text}\n${fence}`;
+  }
+  const imgs = (m.attachments || []).filter(a => a.kind === 'image');
+  if (imgs.some(a => !a.dataUrl)) text += `\n\n[Not: Bu mesajda daha önce ${imgs.length} görsel vardı; görseller tarayıcı oturumu kapandığı için artık mevcut değil.]`;
+  return { role: m.role, text, images: imgs.filter(a => a.dataUrl).map(a => ({ mime: a.mime, dataUrl: a.dataUrl })) };
+}
+function trimHistory(arr, budget) {
+  let total = 0; const out = [];
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const len = arr[i].text.length + arr[i].images.length * 4000;
+    if (out.length && total + len > budget) break;
+    total += len; out.unshift(arr[i]);
+  }
+  while (out.length && out[0].role !== 'user') out.shift();
+  return out;
+}
+const isAbort = e => e && (e.name === 'AbortError' || (S.streaming && S.streaming.ctrl.signal.aborted));
+async function consume(gen, onText) {
+  let text = '';
+  for await (const ev of gen) {
+    const st = S.streaming;
+    if (ev.type === 'reasoning') { if (st) st.thinking = true; continue; }
+    if (ev.type === 'finish' && ev.reason === 'MAX_TOKENS') { if (st) st.truncated = true; continue; }
+    if (ev.type === 'finish' && ev.reason === 'SAFETY') { if (st) st.blocked = true; continue; }
+    if (ev.type !== 'text') continue;
+    text += ev.text;
+    if (st) { if (/<think>/i.test(text) && !/<\/think>/i.test(text)) st.thinking = true; else if (!st.firstTok && stripThink(text)) st.firstTok = performance.now(); }
+    onText && onText(text);
+  }
+  return text;
+}
+function friendlyError(e, p) {
+  if (e instanceof GuardError) return e.message;
+  const name = (PMETA[p] && PMETA[p].short) || p;
+  if (e instanceof ApiError) {
+    const s = e.status, d = e.message;
+    if (s === 401 || s === 403 || /api key not valid|invalid api key|invalid_api_key|unauthori[sz]ed|API_KEY_INVALID/i.test(d)) return `${name}: API anahtarı geçersiz veya yetkisiz. Ayarlar’dan anahtarı kontrol et.\nAyrıntı: ${d}`;
+    if (s === 402) return `${name}: Bu istek ücret gerektiriyor (402); reddedildi. Ücretsiz bir model seç.`;
+    if (s === 429) return `${name}: Ücretsiz kota ya da hız sınırı doldu (429). Biraz bekle, başka bir ücretsiz model/sağlayıcı seç ya da yarın tekrar dene. Ücretli servise geçiş yapılmadı.\nAyrıntı: ${d}`;
+    if (s === 404) return `${name}: Model bulunamadı ya da bu fiyat sınırında sunulmuyor. Model listesini yenile veya başka model seç.\nAyrıntı: ${d}`;
+    if (s === 413 || /context|too long|maximum context|token limit|request too large|reduce the length/i.test(d)) return `${name}: İstek bu modelin bağlam/token sınırını aşıyor. Yeni sohbet aç, ekleri küçült ya da Ayarlar’da bağlam bütçesini düşür.\nAyrıntı: ${d}`;
+    if (s >= 500) return `${name}: Servis geçici olarak yanıt vermiyor (${s}). Biraz sonra tekrar dene.\nAyrıntı: ${d}`;
+    return `${name}: İstek reddedildi (${s}).\nAyrıntı: ${d}`;
+  }
+  if (e && e.name === 'TypeError') {
+    if (p === 'ollama') return 'Ollama’ya bağlanılamadı. Ollama’nın çalıştığından ve tarayıcı erişimine izin verildiğinden emin ol:\nOLLAMA_ORIGINS="*" ollama serve';
+    return `${name}: Ağ bağlantısı kurulamadı (internet, reklam engelleyici ya da CORS). ${e.message}`;
+  }
+  return (e && e.message) || String(e);
+}
+function anyReady() { return PROVIDER_IDS.some(p => Providers[p].ready()); }
+function makeTitle(t) { t = String(t || '').replace(/[`#*_>]/g, '').replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 57).trimEnd() + '…' : (t || 'Yeni sohbet'); }
+function newChatObj() { return { id: uid(), title: 'Yeni sohbet', created: Date.now(), updated: Date.now(), messages: [] }; }
+
+async function sendMessage(text, attachments) {
+  if (S.streaming) return;
+  text = String(text || '').trim();
+  if (!text && !attachments.length) return;
+  if (!anyReady()) { toast('Önce Ayarlar › Sağlayıcılar bölümünden ücretsiz bir API anahtarı ekle.', 'warn'); openSettings('providers'); return; }
+  let chat = currentChat();
+  if (!chat) { chat = newChatObj(); S.chats.unshift(chat); S.currentId = chat.id; }
+  chat.messages.push({ id: uid(), role: 'user', content: text, attachments, created: Date.now() });
+  if (chat.messages.filter(m => m.role === 'user').length === 1) chat.title = makeTitle(text || (attachments[0] && attachments[0].name));
+  chat.updated = Date.now();
+  saveChats(); renderSidebar(); renderChat();
+  await generate(chat);
+}
+async function generate(chat) {
+  let deep = !!S.settings.deep;
+  const lastUser = [...chat.messages].reverse().find(m => m.role === 'user');
+  const route = Router.classify(lastUser ? lastUser.content : '', lastUser ? lastUser.attachments : []);
+  const mode = retortMode();
+  const insult = mode !== 'off' && lastUser ? Insult.detect(lastUser.content) : null;
+  if (insult) deep = false; // hakarete karşılık tek aşamada, hızlı ve keskin verilir
+  const technique = insult ? pickTechnique(chat) : null;
+  const am = { id: uid(), role: 'assistant', content: '', created: Date.now(), meta: { route, deep, stage: deep ? 'plan' : 'write', insult, retort: mode, technique: technique ? technique[0] : null } };
+  chat.messages.push(am);
+  const ctrl = new AbortController();
+  S.streaming = { chatId: chat.id, msgId: am.id, ctrl, t0: performance.now(), firstTok: null, thinking: false, truncated: false };
+  setBusy(true);
+  $('#welcome').hidden = true;
+  $('#messages').append(buildMessageEl(am));
+  stick = true; scrollToBottom();
+  const ticker = setInterval(() => paintStatusOnly(am), 500);
+  let pick = null;
+  try {
+    pick = await Router.pick(route);
+    const listErrs = PROVIDER_IDS.filter(p => Providers[p].ready() && Models.status[p] && Models.status[p].state === 'error').map(p => Models.status[p].msg);
+    if (!pick && listErrs.length) throw new Error(listErrs.join('\n\n'));
+    if (!pick) throw new Error('Kullanılabilir bir model bulunamadı. Ayarlar › Sağlayıcılar’dan en az bir sağlayıcıyı bağla ve “Bağlantıyı test et”e bas; günlük kota sınırlarını da kontrol et.');
+    am.meta.provider = pick.p; am.meta.model = pick.m;
+    const prov = Providers[pick.p];
+    const history = trimHistory(chat.messages.slice(0, -1).filter(m => m.content || (m.attachments && m.attachments.length)).map(toApi), Number(S.settings.context[pick.p]) || 40000);
+    if (insult && history.length && history[history.length - 1].role === 'user') history[history.length - 1].text += RETORT_TURN_NOTE;
+    const sysBase = buildSystem(route, pick, !!insult, technique);
+    const common = { model: pick.m, signal: ctrl.signal, thinking: S.settings.thinking, temperature: insult ? 1.05 : ROUTE_TEMP[route], relaxHarassment: mode === 'profane' };
+    if (deep) {
+      am.meta.stage = 'plan'; am.meta.plan = '';
+      const planText = await consume(prov.stream({ ...common, system: sysBase + PLAN_ADDON, messages: history }), t => { am.meta.plan = stripThink(t); schedulePaint(am); });
+      am.meta.plan = stripThink(planText).trim();
+      S.streaming.firstTok = null; S.streaming.thinking = false;
+    }
+    am.meta.stage = 'write'; schedulePaint(am);
+    const raw = await consume(prov.stream({ ...common, system: sysBase + (am.meta.plan ? planInject(am.meta.plan) : ''), messages: history }), t => { am.content = stripThink(t); schedulePaint(am); });
+    am.content = stripThink(raw).trim();
+    if (!am.content && S.streaming.blocked) throw new Error(`${PMETA[pick.p].short} · ${shortModel(pick.m)} bu yanıtı kendi güvenlik filtresi nedeniyle üretmedi.` + (insult ? ' Küfürlü/sert yanıtlarda bazı modeller (özellikle Gemini) yanıtı engelleyebilir; üst menüden başka bir model (ör. Groq’taki Llama) seçmeyi dene.' : ' Başka bir model seçmeyi dene.'));
+    if (!am.content) throw new Error('Model boş yanıt döndürdü. Tekrar dene ya da başka bir model seç.');
+    if (S.streaming.firstTok) am.meta.thinkMs = Math.round(S.streaming.firstTok - S.streaming.t0);
+    am.meta.thought = S.streaming.thinking;
+    if (S.streaming.truncated) am.meta.truncated = true;
+    let checks = S.settings.autoCheck ? await LocalCheck.run(am.content) : [];
+    if (deep) {
+      am.meta.stage = 'review'; schedulePaint(am);
+      try {
+        const reviewHistory = [...trimHistory(history, (Number(S.settings.context[pick.p]) || 40000) * 0.6), { role: 'assistant', text: am.content, images: [] }, { role: 'user', text: reviewRequest(checks), images: [] }];
+        const rv = await consume(prov.stream({ ...common, temperature: 0.2, system: REVIEW_SYSTEM + (insult ? REVIEW_TONE : ''), messages: reviewHistory }));
+        const parsed = parseReview(rv, am.content);
+        am.meta.review = { verdict: parsed.verdict, findings: parsed.findings };
+        if (parsed.fixed) { am.content = parsed.fixed; am.meta.review.fixed = true; checks = S.settings.autoCheck ? await LocalCheck.run(am.content) : []; }
+      } catch (e) {
+        if (isAbort(e)) throw e;
+        am.meta.review = { verdict: 'error', error: friendlyError(e, pick.p) };
+      }
+    }
+    am.meta.checks = checks;
+  } catch (e) {
+    if (isAbort(e)) { am.meta.stopped = true; am.content = stripThink(am.content); }
+    else { am.meta.error = friendlyError(e, pick ? pick.p : ''); if (pick) Guard.log('error', pick.p, am.meta.error.split('\n')[0]); }
+  } finally {
+    clearInterval(ticker);
+    am.meta.ms = Math.round(performance.now() - S.streaming.t0);
+    am.meta.stage = 'done';
+    S.streaming = null; setBusy(false);
+    chat.updated = Date.now(); saveChats(); renderSidebar();
+    repaintMessage(am.id); updateGuardPill(); updateRouteHint();
+  }
+}
+function stopGeneration() { if (S.streaming) S.streaming.ctrl.abort(); }
+async function regenerate(msgId) {
+  const chat = currentChat(); if (!chat || S.streaming) return;
+  const i = chat.messages.findIndex(m => m.id === msgId); if (i < 0) return;
+  chat.messages.splice(i);
+  saveChats(); renderChat();
+  await generate(chat);
+}
+function startEdit(msgId) {
+  const chat = currentChat(); if (!chat || S.streaming) return;
+  const m = chat.messages.find(x => x.id === msgId); const art = msgEl(msgId); if (!m || !art) return;
+  const body = $('.msg-body', art); const actions = $('.msg-actions', art);
+  const ta = h('textarea', { class: 'input', rows: 4, 'aria-label': 'Mesajı düzenle' }); ta.value = m.content;
+  const save = async () => {
+    const v = ta.value.trim(); if (!v) return;
+    const i = chat.messages.indexOf(m);
+    const later = chat.messages.length - i - 1;
+    if (later > 2 && !confirm('Bu mesajdan sonraki yanıtlar silinip yeniden oluşturulacak. Devam edilsin mi?')) return;
+    chat.messages.splice(i + 1); m.content = v; m.edited = true;
+    saveChats(); renderChat(); await generate(chat);
+  };
+  body.replaceChildren(ta, h('div', { class: 'row', style: 'margin-top:8px;justify-content:flex-end' },
+    h('button', { class: 'btn btn-sm', type: 'button', onclick: () => repaintMessage(m.id) }, 'İptal'),
+    h('button', { class: 'btn btn-sm btn-primary', type: 'button', onclick: save }, 'Kaydet ve gönder')));
+  body.style.whiteSpace = 'normal'; actions.hidden = true;
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) save(); if (e.key === 'Escape') repaintMessage(m.id); });
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+/* =====================================================================
+   14) ARAYÜZ — mesajlar
+   ===================================================================== */
+const msgEl = id => $(`.msg[data-id="${CSS.escape(id)}"]`);
+function buildMessageEl(m) {
+  const art = h('article', { class: `msg ${m.role}`, 'data-id': m.id });
+  if (m.role === 'assistant') art.append(h('div', { class: 'avatar', html: logoSVG(30) }));
+  art.append(h('div', { class: 'msg-main' },
+    h('div', { class: 'msg-head' }), h('div', { class: 'msg-att' }), h('div', { class: 'msg-status', 'aria-live': 'polite' }),
+    h('div', { class: 'msg-plan' }), h('div', { class: 'msg-body' + (m.role === 'assistant' ? ' md' : '') }),
+    h('div', { class: 'msg-review' }), h('div', { class: 'msg-checks' }), h('div', { class: 'msg-actions' })));
+  paintMessage(art, m, !(S.streaming && S.streaming.msgId === m.id));
+  return art;
+}
+function repaintMessage(id) { const chat = currentChat(); const m = chat && chat.messages.find(x => x.id === id); const art = msgEl(id); if (m && art) paintMessage(art, m, !(S.streaming && S.streaming.msgId === id)); }
+let paintPending = false, lastPaint = 0, stick = true;
+function schedulePaint(m) {
+  if (paintPending) return; paintPending = true;
+  setTimeout(() => requestAnimationFrame(() => {
+    paintPending = false; lastPaint = performance.now();
+    if (!S.streaming || S.streaming.msgId !== m.id) return;
+    const art = msgEl(m.id); if (art) paintMessage(art, m, false);
+    scrollToBottom();
+  }), Math.max(0, 60 - (performance.now() - lastPaint)));
+}
+function detailsCard(key, title, iconName, bodyHTML, extra) {
+  const d = h('details', { class: 'card' });
+  if (S.openCards.has(key)) d.open = true;
+  d.addEventListener('toggle', () => { if (d.open) S.openCards.add(key); else S.openCards.delete(key); });
+  d.append(h('summary', { html: ic(iconName, 15) + `<span>${title}</span>` + (extra || '') + `<span class="chev">${ic('chevron', 15)}</span>` }), h('div', { class: 'card-body md', html: bodyHTML }));
+  return d;
+}
+function paintStatusOnly(m) { const art = msgEl(m.id); if (art) paintStatus($('.msg-status', art), m); }
+function paintStatus(el, m) {
+  const st = S.streaming;
+  if (!st || st.msgId !== m.id) { el.replaceChildren(); return; }
+  const secs = fmtSec(performance.now() - st.t0);
+  const parts = [];
+  if (m.meta.deep) {
+    const order = ['plan', 'write', 'review']; const cur = order.indexOf(m.meta.stage);
+    const labels = ['Analiz ve plan', 'Yazım', 'Kontrol'];
+    parts.push(h('div', { class: 'stepper' }, order.map((s, i) => h('span', { class: 'step ' + (i < cur ? 'done' : i === cur ? 'active' : '') }, h('span', { class: 'n' }, i < cur ? '✓' : String(i + 1)), labels[i]))));
+  }
+  let label;
+  if (m.meta.stage === 'plan') label = 'Problemi analiz ediyor ve plan çıkarıyor';
+  else if (m.meta.stage === 'review') label = 'Yanıtı bağımsız olarak kontrol ediyor';
+  else if (!m.content) label = st.thinking ? 'Düşünüyor' : (m.meta.model ? 'Düşünüyor' : 'Model seçiliyor');
+  else label = 'Yazıyor';
+  parts.push(h('div', { class: 'status' }, h('span', { class: 'pulse' }), h('span', { class: 'shimmer' }, label + '…'), h('span', { style: 'color:var(--faint)' }, secs)));
+  el.replaceChildren(...parts);
+}
+function paintMessage(art, m, final) {
+  const head = $('.msg-head', art), att = $('.msg-att', art), status = $('.msg-status', art), planEl = $('.msg-plan', art),
+    body = $('.msg-body', art), review = $('.msg-review', art), checksEl = $('.msg-checks', art), actions = $('.msg-actions', art);
+  const meta = m.meta || {};
+  // Başlık
+  if (m.role === 'assistant') {
+    const chips = [h('span', { class: 'who' }, BRAND.name)];
+    if (meta.route) chips.push(h('span', { class: 'badge', title: 'Yönlendirici görev türü' }, ROUTE_LABEL[meta.route]));
+    if (meta.model) chips.push(h('span', { class: 'badge', title: `${PMETA[meta.provider].label} · ${meta.model}` }, `${PMETA[meta.provider].short} · ${shortModel(meta.model)}`));
+    if (meta.deep) chips.push(h('span', { class: 'badge acc', html: ic('layers', 12) + 'Derin' }));
+    if (meta.insult && meta.retort && meta.retort !== 'off') chips.push(h('span', { class: 'badge ' + (meta.retort === 'profane' ? 'err' : 'warn'), title: 'Mesajda küfür/hakaret algılandı' }, meta.retort === 'profane' ? 'Küfürlü mod' : 'Sert mod'));
+    if (meta.technique) chips.push(h('span', { class: 'badge acc', title: 'Bu cevapta kullanılan ters köşe tekniği' }, 'Ters köşe · ' + meta.technique));
+    if (final && meta.thinkMs >= 1000 && (meta.thought || meta.thinkMs > 2500)) chips.push(h('span', { class: 'badge', title: 'İlk kelimeye kadar geçen düşünme süresi' }, 'Düşündü · ' + fmtSec(meta.thinkMs)));
+    if (final && meta.ms) chips.push(h('span', { class: 'badge', title: 'Toplam süre' }, fmtSec(meta.ms)));
+    head.replaceChildren(...chips);
+  } else head.replaceChildren();
+  // Ekler
+  att.replaceChildren(...(m.attachments || []).map(a => h('span', { class: 'att', title: a.name },
+    a.kind === 'image' && a.dataUrl ? h('img', { src: a.dataUrl, alt: '' }) : h('span', { html: ic(a.kind === 'image' ? 'image' : 'file', 15) }),
+    h('span', {}, a.name))));
+  // Durum
+  paintStatus(status, m);
+  // Plan
+  planEl.replaceChildren(meta.plan ? detailsCard(m.id + ':plan', 'Çalışma planı', 'layers', renderMarkdown(meta.plan.replace(/\n(?=\*\*[^*\n]+:?\*\*)/g, '\n\n'))) : '');
+  // Gövde
+  if (m.role === 'user') { body.textContent = m.content; body.style.whiteSpace = ''; }
+  else {
+    body.innerHTML = m.content ? renderMarkdown(m.content) : '';
+    if (final) enhanceBody(body, m);
+    if (final && meta.error) body.append(h('div', { class: 'err-box', role: 'alert' }, meta.error,
+      h('div', { class: 'row' }, h('button', { class: 'btn btn-sm', type: 'button', html: ic('refresh', 14) + 'Tekrar dene', onclick: () => regenerate(m.id) }),
+        /anahtar|onay|Sağlayıcı|model bulunamadı|kota/i.test(meta.error) ? h('button', { class: 'btn btn-sm', type: 'button', html: ic('sliders', 14) + 'Ayarlar', onclick: () => openSettings(/kota/i.test(meta.error) ? 'guard' : 'providers') }) : null)));
+    if (final && meta.stopped) body.append(h('p', { class: 'note' }, 'Yanıt durduruldu.'));
+    if (final && meta.truncated) body.append(h('div', { class: 'row', style: 'margin-top:6px' }, h('span', { class: 'note', style: 'margin:0' }, 'Yanıt modelin uzunluk sınırına ulaştı.'),
+      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => sendMessage('Kaldığın yerden devam et; tekrar etmeden sürdür.', []) }, 'Devam et')));
+  }
+  // Kontrol raporu
+  if (meta.review) {
+    const r = meta.review;
+    const badge = r.verdict === 'ok' ? '<span class="badge ok" style="margin-left:6px">Onaylandı</span>' : r.fixed ? '<span class="badge warn" style="margin-left:6px">Düzeltildi</span>' : r.verdict === 'error' ? '<span class="badge err" style="margin-left:6px">Yapılamadı</span>' : '<span class="badge" style="margin-left:6px">Notlar</span>';
+    let bodyHTML = r.verdict === 'error' ? `<p>${esc(r.error)}</p>` : (r.findings && r.findings.length ? '<ul>' + r.findings.map(f => `<li>${renderMarkdown(f).replace(/^<p>|<\/p>\s*$/g, '')}</li>`).join('') + '</ul>' : '<p>Kritik sorun bulunmadı.</p>');
+    if (r.fixed) bodyHTML += '<p class="note">Yukarıdaki yanıt, kontrolde bulunan sorunlara göre düzeltilmiş hâlidir.</p>';
+    if (r.verdict === 'fix-skipped') bodyHTML += '<p class="note">Hakem düzeltme önerdi ancak eksiksiz bir düzeltilmiş yanıt üretmediği için ilk taslak korundu.</p>';
+    review.replaceChildren(detailsCard(m.id + ':review', 'Kontrol raporu', 'eye', bodyHTML, badge));
+  } else review.replaceChildren();
+  // Otomatik araç kontrolleri
+  checksEl.replaceChildren();
+  if (final && meta.checks && meta.checks.length) {
+    const bad = meta.checks.filter(c => !c.ok && !c.skip); const good = meta.checks.filter(c => c.ok);
+    const row = h('div', { class: 'checks' });
+    if (good.length) row.append(h('span', { class: 'badge ok', title: good.map(c => c.label).join(', ') }, `Sözdizimi kontrolü ✓ ${good.length} blok`));
+    for (const c of bad) row.append(h('span', { class: 'badge err', title: c.note }, `${c.label}: ${c.note.slice(0, 80)}`));
+    if (bad.length && !S.streaming) row.append(h('button', { class: 'btn btn-sm', type: 'button', html: ic('bug', 14) + 'Düzelttir', onclick: () => sendMessage('Otomatik sözdizimi kontrolü şu hataları buldu:\n' + bad.map(c => `- ${c.label}: ${c.note}`).join('\n') + '\nBunları düzelt ve ilgili dosyaların tam hâlini ver.', []) }));
+    checksEl.append(row);
+  }
+  // Eylemler
+  actions.replaceChildren(); actions.hidden = !final;
+  if (!final) return;
+  const chat = currentChat();
+  const isLast = chat && chat.messages[chat.messages.length - 1] && chat.messages[chat.messages.length - 1].id === m.id;
+  const btn = (name, label, fn, on) => h('button', { class: 'icon-btn' + (on ? ' on' : ''), type: 'button', title: label, 'aria-label': label, html: ic(name, 16), onclick: fn });
+  const copyBtn = btn('copy', 'Kopyala', async e => { const b = e.currentTarget; if (await copyText(m.content)) { b.innerHTML = ic('check', 16); setTimeout(() => { b.innerHTML = ic('copy', 16); }, 1400); } });
+  if (m.role === 'user') { actions.append(copyBtn, btn('edit', 'Düzenle', () => startEdit(m.id))); return; }
+  if (m.content) actions.append(copyBtn);
+  if (isLast) actions.append(btn('refresh', 'Yeniden oluştur', () => regenerate(m.id)));
+  if (m.content) {
+    actions.append(
+      btn('up', 'İyi yanıt', () => { meta.rating = meta.rating === 'up' ? null : 'up'; m.meta = meta; saveChats(); repaintMessage(m.id); }, meta.rating === 'up'),
+      btn('down', 'Kötü yanıt', () => { meta.rating = meta.rating === 'down' ? null : 'down'; m.meta = meta; saveChats(); repaintMessage(m.id); }, meta.rating === 'down'));
+    if (Speech.ttsOK()) actions.append(btn(Speech.speakingId === m.id ? 'stop' : 'volume', Speech.speakingId === m.id ? 'Okumayı durdur' : 'Sesli oku', () => Speech.speak(m), Speech.speakingId === m.id));
+    const blocks = extractBlocks(m.content).filter(b => b.code.trim());
+    if (blocks.length >= 2) actions.append(h('button', { class: 'act-text', type: 'button', html: ic('pkg', 15) + 'Projeyi indir (.zip)', onclick: () => downloadZip(m) }));
+  }
+}
+function renderChat() {
+  const chat = currentChat();
+  const list = $('#messages'); list.replaceChildren();
+  const has = !!(chat && chat.messages.length);
+  $('#welcome').hidden = has;
+  if (!has) renderWelcome();
+  else for (const m of chat.messages) list.append(buildMessageEl(m));
+  $('#chatTitle').textContent = has ? chat.title : '';
+  document.title = has ? `${chat.title} · ${BRAND.name}` : BRAND.name;
+  stick = true; if (has) scrollToBottom(); else $('#scroller').scrollTop = 0;
+}
+function scrollToBottom() { const sc = $('#scroller'); if (stick) sc.scrollTop = sc.scrollHeight; }
+
+/* ---------- Karşılama ---------- */
+const STARTERS = [
+  { icon: 'code', title: 'Kod yaz', sub: 'Sıfırdan, çalışan kod', prompt: 'Tarayıcıda çalışan, tek dosyalık (HTML+CSS+JS) bir yılan oyunu yaz. Skor, en yüksek skor kaydı, duraklatma ve mobil için kaydırma kontrolleri olsun.', send: true },
+  { icon: 'bug', title: 'Hata ayıkla', sub: 'Kök nedeni bul ve düzelt', prompt: `Bu kodda bir hata var. Kök nedenini bul, açıkla ve düzeltilmiş tam kodu ver:\n\n${FENCE}\n\n${FENCE}`, inside: true },
+  { icon: 'eye', title: 'Kodu incele', sub: 'Güvenlik · performans · okunurluk', prompt: `Bu kodu kıdemli bir geliştirici gibi incele (güvenlik, performans, okunabilirlik) ve iyileştirilmiş hâlini ver:\n\n${FENCE}\n\n${FENCE}`, inside: true },
+  { icon: 'pkg', title: 'Proje oluştur', sub: 'Çok dosyalı, ZIP olarak indir', prompt: 'index.html, style.css ve app.js dosyalarından oluşan bir Pomodoro zamanlayıcı projesi oluştur. Görev listesi, bildirim sesi ve koyu/açık tema olsun.', send: true },
+  { icon: 'sigma', title: 'Matematik çöz', sub: 'Adım adım + SymPy doğrulaması', prompt: '∫ x·eˣ dx integralini adım adım çöz ve sonucu SymPy ile doğrulayan kısa bir Python kodu ver.', send: true },
+  { icon: 'msg', title: 'Bana bir şey sor', sub: 'Açıkla, karşılaştır, planla', prompt: '', focus: true },
+  { icon: 'file', title: 'Dosya analiz et', sub: 'Kod, metin, JSON, CSV, görsel', action: 'attach' },
+  { icon: 'mic', title: 'Sesli konuş', sub: 'Konuşmanı yazıya çevirir', action: 'mic', needs: 'stt' },
+];
+function renderWelcome() {
+  const w = $('#welcome'); w.replaceChildren();
+  w.append(h('div', { class: 'w-logo', html: logoSVG(56) }), h('h1', {}, BRAND.welcome), h('p', { class: 'w-sub' }, BRAND.tagline));
+  if (!anyReady()) {
+    w.append(h('div', { class: 'setup-card' },
+      h('h2', {}, 'Başlamak için ücretsiz bir API anahtarı ekle'),
+      h('p', { class: 'hint' }, 'Hiçbir aşamada ücret ödemezsin. Anahtar yalnızca bu tarayıcıda saklanır; koda veya GitHub’a girmez.'),
+      h('ol', {}, h('li', {}, 'Google AI Studio’dan Gemini, Groq ya da OpenRouter için ücretsiz anahtar al (kart gerekmez).'), h('li', {}, 'Ayarlar › Sağlayıcılar bölümüne yapıştır, ücretsiz plan onayını işaretle.'), h('li', {}, '“Bağlantıyı test et”e bas — hazırsın.')),
+      h('button', { class: 'btn btn-primary', type: 'button', html: ic('key', 16) + 'Anahtar ekle', onclick: () => openSettings('providers') })));
+    return;
+  }
+  const grid = h('div', { class: 'starters' });
+  for (const s of STARTERS) {
+    if (s.needs === 'stt' && !Speech.sttOK()) continue;
+    grid.append(h('button', { class: 'starter', type: 'button', onclick: () => useStarter(s) },
+      h('span', { class: 's-ic', html: ic(s.icon, 20) }), h('span', {}, h('div', { class: 's-title' }, s.title), h('div', { class: 's-sub' }, s.sub))));
+  }
+  w.append(grid);
+}
+function useStarter(s) {
+  const input = $('#input');
+  if (s.action === 'attach') return $('#fileInput').click();
+  if (s.action === 'mic') { input.focus(); return Speech.toggle(); }
+  if (s.send) return sendMessage(s.prompt, []);
+  input.value = s.prompt; autoGrow(); input.focus();
+  if (s.inside) { const pos = s.prompt.indexOf(FENCE + '\n') + FENCE.length + 1; input.setSelectionRange(pos, pos); }
+  updateRouteHint();
+}
+
+/* ---------- Kenar menü ---------- */
+function groupLabel(ts) {
+  const now = new Date(); const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (ts >= start) return 'Bugün'; if (ts >= start - 864e5) return 'Dün'; if (ts >= start - 7 * 864e5) return 'Son 7 gün'; if (ts >= start - 30 * 864e5) return 'Son 30 gün'; return 'Daha eski';
+}
+function renderSidebar() {
+  const nav = $('#chatList'); nav.replaceChildren();
+  const q = S.query.toLocaleLowerCase('tr');
+  const chats = [...S.chats].sort((a, b) => b.updated - a.updated)
+    .filter(c => !q || c.title.toLocaleLowerCase('tr').includes(q) || c.messages.some(m => (m.content || '').toLocaleLowerCase('tr').includes(q)));
+  if (!chats.length) { nav.append(h('div', { class: 'cl-empty' }, q ? 'Eşleşen sohbet yok.' : 'Henüz sohbet yok.')); return; }
+  let last = '';
+  for (const c of chats) {
+    const g = groupLabel(c.updated); if (g !== last) { nav.append(h('div', { class: 'cl-group' }, g)); last = g; }
+    nav.append(h('div', { class: 'cl-item' + (c.id === S.currentId ? ' active' : '') },
+      h('button', { class: 'cl-open', type: 'button', title: c.title, 'aria-current': c.id === S.currentId ? 'page' : null, onclick: () => openChat(c.id) }, c.title),
+      h('button', { class: 'cl-del', type: 'button', title: 'Sohbeti sil', 'aria-label': 'Sohbeti sil: ' + c.title, html: ic('trash', 15), onclick: () => deleteChat(c.id) })));
+  }
+}
+function openChat(id) { if (S.streaming) stopGeneration(); S.currentId = id; renderSidebar(); renderChat(); closeSidebar(); }
+function newChat() { if (S.streaming) stopGeneration(); S.currentId = null; S.pending = []; renderAttachments(); renderSidebar(); renderChat(); closeSidebar(); $('#input').focus(); }
+function deleteChat(id) {
+  const c = S.chats.find(x => x.id === id); if (!c) return;
+  if (!confirm(`“${c.title}” sohbeti silinsin mi? Bu işlem geri alınamaz.`)) return;
+  if (S.streaming && S.streaming.chatId === id) stopGeneration();
+  S.chats = S.chats.filter(x => x.id !== id); if (S.currentId === id) S.currentId = null;
+  saveChats(); renderSidebar(); renderChat();
+}
+function openSidebar() { $('#sidebar').classList.add('open'); $('#scrim').classList.add('open'); }
+function closeSidebar() { $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('open'); }
+function updateGuardPill() { const t = Guard.total(); $('#guardCount').textContent = `bugün ${t} istek`; }
+
+/* ---------- Yazma alanı ---------- */
+function autoGrow() { const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, window.innerHeight * 0.4) + 'px'; }
+function setBusy(b) {
+  const btn = $('#sendBtn');
+  btn.classList.toggle('stop', b); btn.innerHTML = ic(b ? 'stop' : 'arrowUp', 18, 2.2);
+  btn.setAttribute('aria-label', b ? 'Durdur' : 'Gönder'); btn.title = b ? 'Durdur' : 'Gönder';
+}
+function updateMic() { const b = $('#micBtn'); b.classList.toggle('rec', Speech.active); b.setAttribute('aria-pressed', String(Speech.active)); b.title = Speech.active ? 'Dinleniyor — durdurmak için tıkla' : 'Sesle yaz'; }
+let hintTimer = null;
+function updateRouteHint() {
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => {
+    const el = $('#routeHint'); const text = $('#input').value;
+    if (!text.trim() && !S.pending.length) { el.textContent = ''; return; }
+    const route = Router.classify(text, S.pending); const pick = Router.pickSync(route);
+    const ins = retortMode() !== 'off' && Insult.detect(text) ? 'Hakaret algılandı · ' : '';
+    el.textContent = ins + (pick ? `${ROUTE_LABEL[route]} → ${shortModel(pick.m)}` : ROUTE_LABEL[route]);
+    el.title = pick ? `Yönlendirici: ${ROUTE_LABEL[route]} görevi · ${PMETA[pick.p].label} · ${pick.m} (${pick.why})` : '';
+  }, 220);
+}
+function renderAttachments() {
+  const box = $('#attachList'); box.replaceChildren();
+  S.pending.forEach((a, i) => box.append(h('span', { class: 'att', title: a.name },
+    a.kind === 'image' ? h('img', { src: a.dataUrl, alt: '' }) : h('span', { html: ic('file', 15) }),
+    h('span', {}, a.name + (a.size ? ' · ' + fmtSize(a.size) : '')),
+    h('button', { class: 'att-x', type: 'button', 'aria-label': a.name + ' ekini kaldır', html: ic('x', 13), onclick: () => { S.pending.splice(i, 1); renderAttachments(); } }))));
+  updateRouteHint();
+}
+const TEXT_EXT = /\.(txt|md|markdown|js|mjs|cjs|jsx|ts|tsx|py|html?|css|scss|sass|less|json|xml|svg|ya?ml|toml|ini|cfg|conf|csv|tsv|sql|java|kt|kts|swift|c|h|cpp|hpp|cc|cs|go|rs|rb|php|lua|sh|bash|zsh|ps1|bat|dart|vue|svelte|gd|r|scala|pl|log|env|gitignore|gradle|properties|tex)$/i;
+async function imageToDataUrl(file) {
+  const readAsUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+  try {
+    const bmp = await createImageBitmap(file);
+    const max = 1600, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    if (sc === 1 && file.size < 1.5e6 && /png|jpe?g|webp/.test(file.type)) return readAsUrl(file);
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.88);
+  } catch (_) { return readAsUrl(file); }
+}
+async function addFiles(list) {
+  for (const f of list) {
+    if (S.pending.length >= 8) { toast('En fazla 8 ek eklenebilir.', 'warn'); break; }
+    if (/^image\//.test(f.type)) {
+      if (f.size > 10e6) { toast(`${f.name}: görsel 10 MB’tan büyük.`, 'warn'); continue; }
+      const dataUrl = await imageToDataUrl(f);
+      S.pending.push({ kind: 'image', name: f.name || 'görsel.png', mime: dataUrl.slice(5, dataUrl.indexOf(';')), dataUrl });
+    } else if (f.type.startsWith('text/') || TEXT_EXT.test(f.name) || /^(dockerfile|makefile|readme|license)$/i.test(f.name) || /json|javascript|xml/.test(f.type)) {
+      if (f.size > 400e3) { toast(`${f.name}: metin dosyası 400 KB sınırını aşıyor.`, 'warn'); continue; }
+      S.pending.push({ kind: 'file', name: f.name, size: f.size, text: await f.text() });
+    } else toast(`${f.name}: bu dosya türü bu sürümde desteklenmiyor (PDF/Word/Excel analizi henüz yok).`, 'warn', 6000);
+  }
+  renderAttachments();
+}
+function submitComposer() {
+  if (S.streaming) { stopGeneration(); return; }
+  const input = $('#input'); const text = input.value; const att = S.pending;
+  if (!text.trim() && !att.length) return;
+  if (Speech.active) { try { Speech.rec.stop(); } catch (_) {} }
+  input.value = ''; S.pending = []; renderAttachments(); autoGrow(); $('#routeHint').textContent = '';
+  sendMessage(text, att);
+}
+
+/* ---------- Model seçici ---------- */
+function updateModelBtn() {
+  const r = S.settings.route;
+  $('#modelBtnLabel').innerHTML = r.mode === 'manual' && r.manual ? `${esc(shortModel(r.manual.m))} <span class="mb-sub">${esc(PMETA[r.manual.p].short)}</span>` : 'Otomatik <span class="mb-sub">yönlendirme</span>';
+}
+function renderModelMenu() {
+  const menu = $('#modelMenu'); const r = S.settings.route;
+  const search = h('input', { class: 'input', type: 'search', placeholder: 'Model ara…', 'aria-label': 'Model ara' });
+  const list = h('div', { class: 'pop-list', role: 'listbox' });
+  const fill = () => {
+    const q = search.value.toLowerCase(); list.replaceChildren();
+    const item = (title, sub, selected, fn) => h('button', { class: 'pop-item', type: 'button', role: 'option', 'aria-selected': String(!!selected), onclick: fn },
+      h('span', { class: 'pi-main' }, h('div', { class: 'pi-title' }, title), sub ? h('div', { class: 'pi-sub' }, sub) : null), h('span', { class: 'pi-check', html: ic('check', 16) }));
+    if (!q) list.append(item('Otomatik (önerilen)', 'Görev türüne göre en uygun ücretsiz modeli seçer: kod · matematik · genel', r.mode !== 'manual', () => { S.settings.route.mode = 'auto'; saveSettings(); updateModelBtn(); closeModelMenu(); updateRouteHint(); }));
+    let any = false;
+    for (const p of PROVIDER_IDS) {
+      if (!Providers[p].ready()) continue;
+      const ms = Models.list(p).filter(m => scoreModel(p, m, 'general') > -50 && (!q || m.id.toLowerCase().includes(q) || String(m.name).toLowerCase().includes(q)));
+      if (!ms.length) continue; any = true;
+      list.append(h('div', { class: 'pop-group' }, PMETA[p].label + (Guard.exhausted(p) ? ' — günlük kota doldu' : '')));
+      for (const m of ms.sort((a, b) => scoreModel(p, b, 'general') - scoreModel(p, a, 'general'))) {
+        const sub = [m.name !== m.id ? m.name : '', m.ctx ? `${Math.round(m.ctx / 1000)}K bağlam` : '', m.thinking ? 'akıl yürütme' : '', 'ücretsiz'].filter(Boolean).join(' · ');
+        list.append(item(shortModel(m.id), sub, r.mode === 'manual' && r.manual && r.manual.p === p && r.manual.m === m.id, () => { S.settings.route = { ...S.settings.route, mode: 'manual', manual: { p, m: m.id } }; saveSettings(); updateModelBtn(); closeModelMenu(); updateRouteHint(); }));
+      }
+    }
+    if (!any && !q) list.append(h('p', { class: 'hint', style: 'padding:10px' }, anyReady() ? 'Model listesi henüz yüklenmedi. Aşağıdan yenile.' : 'Bağlı sağlayıcı yok. Ayarlar’dan ücretsiz bir API anahtarı ekle.'));
+  };
+  search.addEventListener('input', fill);
+  menu.replaceChildren(h('div', { class: 'pop-search' }, search), list, h('div', { class: 'pop-foot' },
+    h('button', { class: 'btn btn-sm', type: 'button', html: ic('refresh', 14) + 'Listeleri yenile', onclick: async e => { const b = e.currentTarget; b.disabled = true; await Promise.all(PROVIDER_IDS.filter(p => Providers[p].ready()).map(p => Models.refresh(p).catch(err => toast(friendlyError(err, p), 'error')))); b.disabled = false; fill(); } }),
+    h('span', { class: 'spacer' }),
+    h('button', { class: 'btn btn-sm', type: 'button', html: ic('sliders', 14) + 'Ayarlar', onclick: () => { closeModelMenu(); openSettings('models'); } })));
+  fill();
+  setTimeout(() => search.focus(), 30);
+}
+function openModelMenu() { renderModelMenu(); $('#modelMenu').hidden = false; $('#modelBtn').setAttribute('aria-expanded', 'true'); }
+function closeModelMenu() { $('#modelMenu').hidden = true; $('#modelBtn').setAttribute('aria-expanded', 'false'); }
+
+/* =====================================================================
+   15) AYARLAR
+   ===================================================================== */
+const SET_TABS = [['providers', 'Sağlayıcılar', 'key'], ['models', 'Model ve düşünme', 'layers'], ['guard', 'Sıfır maliyet', 'shield'], ['personal', 'Kişiselleştirme', 'user'], ['data', 'Veriler', 'db']];
+function openSettings(tab) {
+  const dlg = $('#settingsDlg');
+  dlg.replaceChildren(h('div', { class: 'dlg', style: 'height:min(88dvh,820px)' },
+    h('div', { class: 'dlg-head' }, h('span', { html: ic('sliders') }), h('h2', { id: 'setTitle' }, 'Ayarlar'), h('span', { class: 'badge' }, 'v' + VERSION),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Kapat', html: ic('x'), onclick: () => dlg.close() })),
+    h('div', { class: 'set-layout' }, h('div', { class: 'set-tabs', role: 'tablist' }), h('div', { class: 'set-panel', role: 'tabpanel' }))));
+  const tabs = $('.set-tabs', dlg);
+  for (const [id, label, icon] of SET_TABS) tabs.append(h('button', { class: 'set-tab', type: 'button', role: 'tab', 'data-tab': id, html: ic(icon, 16) + label, onclick: () => showTab(id) }));
+  showTab(tab || 'providers');
+  if (!dlg.open) dlg.showModal();
+  dlg.addEventListener('close', () => { renderChat(); updateModelBtn(); updateRouteHint(); updateGuardPill(); }, { once: true });
+}
+function showTab(id) {
+  const dlg = $('#settingsDlg');
+  for (const b of $$('.set-tab', dlg)) b.setAttribute('aria-selected', String(b.dataset.tab === id));
+  const panel = $('.set-panel', dlg); panel.replaceChildren(); panel.scrollTop = 0;
+  ({ providers: tabProviders, models: tabModels, guard: tabGuard, personal: tabPersonal, data: tabData })[id](panel);
+}
+function provStatusText(p) {
+  const st = Models.status[p]; const n = Models.list(p).length;
+  if (st && st.state === 'loading') return ['', 'Bağlanıyor…'];
+  if (st && st.state === 'error') return ['err', st.msg];
+  if (!Providers[p].ready()) { if (PMETA[p].needsKey && !S.settings.keys[p].trim()) return ['', 'Anahtar girilmedi.']; if (PMETA[p].confirm && !S.settings.confirm[p]) return ['warn', 'Ücretsiz plan onayı bekleniyor.']; return ['', 'Kapalı.']; }
+  if (n) return ['ok', `Hazır · ${n} ücretsiz model`];
+  return ['', 'Hazır görünüyor — “Bağlantıyı test et” ile doğrula.'];
+}
+function tabProviders(panel) {
+  const s = S.settings;
+  panel.append(h('h3', {}, 'Sağlayıcılar'), h('p', { class: 'hint' }, 'Yalnızca ücretsiz katmanlar desteklenir. Anahtarlar yalnızca bu tarayıcıda (localStorage) saklanır; kodun içine yazılmaz, GitHub’a gitmez. Aynı alan adındaki (ör. kullaniciadi.github.io) diğer sayfaların da bu depoya erişebileceğini unutma; ortak bilgisayarda kullanma.'));
+  for (const p of PROVIDER_IDS) {
+    const meta = PMETA[p];
+    const statusEl = h('div', { class: 'prov-status' });
+    const paintStatusEl = () => { const [cls, txt] = provStatusText(p); statusEl.className = 'prov-status ' + cls; statusEl.textContent = txt; };
+    const enabled = p === 'ollama' ? s.ollama.enabled : s.enabled[p];
+    const sw = h('input', { type: 'checkbox', 'aria-label': meta.label + ' etkin' }); sw.checked = enabled;
+    sw.addEventListener('change', () => { if (p === 'ollama') s.ollama.enabled = sw.checked; else s.enabled[p] = sw.checked; saveSettings(); paintStatusEl(); });
+    const card = h('div', { class: 'prov' },
+      h('div', { class: 'prov-head' }, h('h4', {}, meta.label), h('span', { class: 'badge ok' }, p === 'ollama' ? 'Yerel · ücretsiz' : 'Ücretsiz katman'), h('span', { class: 'spacer' }), h('label', { class: 'switch' }, sw)),
+      h('p', { class: 'hint', style: 'margin-bottom:10px' }, meta.desc, ' ', h('a', { href: meta.keyUrl, target: '_blank', rel: 'noopener noreferrer' }, p === 'ollama' ? 'Ollama’yı indir ↗' : 'Ücretsiz anahtar al ↗')));
+    if (meta.needsKey) {
+      const inp = h('input', { class: 'input', type: 'password', placeholder: 'API anahtarını yapıştır', autocomplete: 'off', spellcheck: 'false', 'aria-label': meta.label + ' API anahtarı' });
+      inp.value = s.keys[p];
+      inp.addEventListener('input', () => { s.keys[p] = inp.value.trim(); delete Models.data[p]; Models.status[p] = null; saveSettings(); paintStatusEl(); });
+      const show = h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { inp.type = inp.type === 'password' ? 'text' : 'password'; show.textContent = inp.type === 'password' ? 'Göster' : 'Gizle'; } }, 'Göster');
+      card.append(h('div', { class: 'key-row' }, inp, show));
+      if (meta.confirm) {
+        const cb = h('input', { type: 'checkbox' }); cb.checked = !!s.confirm[p];
+        cb.addEventListener('change', () => { s.confirm[p] = cb.checked; saveSettings(); paintStatusEl(); });
+        card.append(h('label', { class: 'check', style: 'margin-top:10px' }, cb, h('span', {}, meta.confirm)));
+      }
+    } else {
+      const url = h('input', { class: 'input', type: 'url', 'aria-label': 'Ollama adresi' }); url.value = s.ollama.url;
+      url.addEventListener('change', () => { s.ollama.url = url.value.trim() || 'http://localhost:11434'; delete Models.data.ollama; saveSettings(); paintStatusEl(); });
+      card.append(h('div', { class: 'field', style: 'margin:0' }, h('label', {}, 'Ollama adresi (yalnızca localhost)'), url,
+        h('p', { class: 'hint' }, 'Tarayıcı erişimi için Ollama’yı şu şekilde başlat: ', h('code', {}, 'OLLAMA_ORIGINS="*" ollama serve'), ' · Kod için örnek model: ', h('code', {}, 'ollama pull qwen2.5-coder:7b'))));
+    }
+    const testBtn = h('button', { class: 'btn btn-sm', type: 'button', html: ic('refresh', 14) + 'Bağlantıyı test et', onclick: async () => {
+      if (!Providers[p].ready()) { paintStatusEl(); return toast('Önce anahtarı gir, onayı işaretle ve sağlayıcıyı etkinleştir.', 'warn'); }
+      testBtn.disabled = true; Models.status[p] = { state: 'loading' }; paintStatusEl();
+      try { await Models.refresh(p); toast(`${meta.short}: bağlantı başarılı.`, 'ok'); } catch (_) {}
+      testBtn.disabled = false; paintStatusEl();
+    } });
+    card.append(h('div', { class: 'row', style: 'margin-top:10px' }, testBtn, statusEl));
+    paintStatusEl();
+    panel.append(card);
+  }
+}
+function modelSelect(route) {
+  const sel = h('select', { class: 'input', 'aria-label': ROUTE_LABEL[route] + ' için model' });
+  sel.append(h('option', { value: '' }, 'Otomatik (en uygun ücretsiz model)'));
+  const cur = S.settings.route[route];
+  for (const p of PROVIDER_IDS) {
+    if (!Providers[p].ready() || !Models.list(p).length) continue;
+    const g = h('optgroup', { label: PMETA[p].label });
+    for (const m of Models.list(p)) { if (scoreModel(p, m, route) <= -50) continue; const o = h('option', { value: p + '|' + m.id }, shortModel(m.id)); if (cur && cur.p === p && cur.m === m.id) o.selected = true; g.append(o); }
+    sel.append(g);
+  }
+  sel.addEventListener('change', () => { const v = sel.value; S.settings.route[route] = v ? { p: v.split('|')[0], m: v.slice(v.indexOf('|') + 1) } : null; saveSettings(); });
+  return sel;
+}
+function tabModels(panel) {
+  const s = S.settings;
+  const mode = h('select', { class: 'input' }, h('option', { value: 'auto' }, 'Otomatik yönlendirme (önerilen)'), h('option', { value: 'manual' }, 'Tek sabit model (üst menüden seçilen)'));
+  mode.value = s.route.mode; mode.addEventListener('change', () => { s.route.mode = mode.value; saveSettings(); });
+  const thinking = h('select', { class: 'input' }, h('option', { value: 'auto' }, 'Otomatik (modelin varsayılanı)'), h('option', { value: 'low' }, 'Düşük — daha hızlı'), h('option', { value: 'high' }, 'Yüksek — daha derin akıl yürütme'));
+  thinking.value = s.thinking; thinking.addEventListener('change', () => { s.thinking = thinking.value; saveSettings(); });
+  const style = h('select', { class: 'input' }, h('option', { value: 'short' }, 'Kısa ve öz'), h('option', { value: 'balanced' }, 'Dengeli'), h('option', { value: 'detailed' }, 'Ayrıntılı'));
+  style.value = s.style; style.addEventListener('change', () => { s.style = style.value; saveSettings(); });
+  const deep = h('input', { type: 'checkbox' }); deep.checked = s.deep; deep.addEventListener('change', () => { s.deep = deep.checked; saveSettings(); updateDeep(); });
+  const auto = h('input', { type: 'checkbox' }); auto.checked = s.autoCheck; auto.addEventListener('change', () => { s.autoCheck = auto.checked; saveSettings(); });
+  panel.append(h('h3', {}, 'Model ve düşünme'), h('p', { class: 'hint' }, 'Yönlendirici her mesajı Kod · Matematik · Genel olarak sınıflandırır ve bağlı ücretsiz modeller arasından en uygununu seçer. İstersen her görev türü için modeli kendin belirle.'),
+    h('div', { class: 'field' }, h('label', {}, 'Yönlendirme modu'), mode),
+    h('div', { class: 'field' }, h('label', {}, 'Kod görevleri için model'), modelSelect('code')),
+    h('div', { class: 'field' }, h('label', {}, 'Matematik görevleri için model'), modelSelect('math')),
+    h('div', { class: 'field' }, h('label', {}, 'Genel sohbet için model'), modelSelect('general')),
+    h('div', { class: 'field' }, h('label', {}, 'Düşünme seviyesi'), thinking, h('p', { class: 'hint' }, 'Destekleyen modellerde (Gemini 2.5/3, gpt-oss, OpenRouter akıl yürütme modelleri) uygulanır; desteklemeyenlerde yok sayılır. Modelin iç düşünce metni gösterilmez.')),
+    h('div', { class: 'field' }, h('label', {}, 'Yanıt uzunluğu'), style),
+    h('label', { class: 'check', style: 'margin:4px 0 12px' }, deep, h('span', {}, h('b', {}, 'Derin düşünme modu varsayılan açık. '), 'Her yanıt üç aşamadan geçer: analiz ve plan → yazım → bağımsız kontrol (gerekirse düzeltme). Kaliteyi artırır, 3 istek kullanır.')),
+    h('label', { class: 'check' }, auto, h('span', {}, h('b', {}, 'Otomatik kod kontrolü. '), 'Yanıttaki JavaScript, JSON, HTML betikleri (ve Python ortamı yüklüyse Python) tarayıcıda sözdizimi açısından gerçekten denetlenir; ek istek harcamaz.')));
+}
+function tabGuard(panel) {
+  const s = S.settings; const u = Guard.usage();
+  panel.append(h('h3', {}, 'Sıfır maliyet koruması'), h('p', { class: 'hint' }, 'Bu koruma her zaman açıktır ve kapatılamaz. Tüm ağ istekleri tek bir katmandan geçer:'),
+    h('ul', { class: 'rules' },
+      h('li', {}, 'Yalnızca izinli ücretsiz servis adreslerine bağlanılır; bilinmeyen servis engellenir.'),
+      h('li', {}, 'OpenRouter’da yalnızca fiyatı 0 olan modeller seçilebilir; her isteğe sunucu tarafında max_price = 0 tavanı eklenir.'),
+      h('li', {}, 'Gemini ve Groq için “faturalandırma yok / Free plan” onayı olmadan istek gönderilmez.'),
+      h('li', {}, 'Günlük sınıra ulaşıldığında istek durdurulur; ücretli bir servise otomatik geçiş asla yapılmaz.'),
+      h('li', {}, 'Kod çalıştırma ve önizleme tarayıcında, ücretsiz olarak çalışır.')));
+  const rows = h('div', {});
+  for (const p of PROVIDER_IDS) {
+    const c = u.counts[p] || 0; const l = Guard.limit(p);
+    const pct = l > 0 ? Math.min(100, (c / l) * 100) : 0;
+    const inp = h('input', { class: 'input', type: 'number', min: '0', step: '1', 'aria-label': PMETA[p].short + ' günlük sınır' }); inp.value = s.limits[p];
+    inp.addEventListener('change', () => { s.limits[p] = Math.max(0, parseInt(inp.value, 10) || 0); saveSettings(); showTab('guard'); });
+    rows.append(h('div', { class: 'usage-row' },
+      h('div', {}, h('div', { style: 'font-weight:600;font-size:14px' }, PMETA[p].short), h('div', { class: 'hint' }, l > 0 ? `${c} / ${l} bugün` : `${c} bugün · sınırsız`)),
+      h('div', { class: 'bar' + (pct >= 100 ? ' full' : pct >= 80 ? ' warn' : '') }, h('i', { style: `width:${pct}%` })),
+      inp));
+  }
+  panel.append(h('div', { class: 'field-label', style: 'margin-bottom:4px' }, 'Bugünkü kullanım ve günlük sınırlar'), h('p', { class: 'hint' }, 'Sınırları sağlayıcının gerçek ücretsiz kotasının biraz altında tut (0 = sınırsız; yalnızca yerel Ollama için önerilir). Sağlayıcı kotaları modele ve zamana göre değişebilir.'), rows,
+    h('div', { class: 'row', style: 'margin:14px 0 20px' }, h('span', { class: 'badge' + (u.blocked ? ' warn' : ' ok') }, `Bugün engellenen istek: ${u.blocked || 0}`), h('span', { class: 'spacer' }),
+      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => { if (confirm('Bugünkü sayaçlar sıfırlansın mı? (Sağlayıcının kendi kotası sıfırlanmaz.)')) { LS.set(STORE.usage, { date: Guard.today(), counts: {}, blocked: 0 }); updateGuardPill(); showTab('guard'); } } }, 'Sayaçları sıfırla')));
+  const log = LS.get(STORE.log, []);
+  panel.append(h('div', { class: 'field-label', style: 'margin-bottom:6px' }, 'Etkinlik kaydı'),
+    h('div', { class: 'log' }, log.length ? log.map(e => h('div', { class: e.type === 'block' || e.type === 'error' ? 'lb' : 'lr' }, `${new Date(e.t).toLocaleTimeString('tr-TR')}  ${e.type === 'block' ? 'ENGEL' : e.type === 'error' ? 'HATA ' : 'İSTEK'}  ${PMETA[e.p] ? PMETA[e.p].short : e.p}  ${e.msg}`)) : 'Henüz kayıt yok.'));
+}
+function tabPersonal(panel) {
+  const s = S.settings;
+  const name = h('input', { class: 'input', placeholder: 'Örn. Ömer', maxlength: '60' }); name.value = s.userName;
+  name.addEventListener('input', () => { s.userName = name.value; saveSettings(); });
+  const mem = h('textarea', { class: 'input', rows: 6, placeholder: 'Örn. Tarayıcı oyunları geliştiriyorum; Three.js ve saf JavaScript tercih ederim. Yanıtlarda Türkçe açıklama, İngilizce kod yorumları istiyorum.' }); mem.value = s.memory;
+  mem.addEventListener('input', () => { s.memory = mem.value; saveSettings(); });
+  const theme = h('select', { class: 'input' }, h('option', { value: 'dark' }, 'Koyu'), h('option', { value: 'light' }, 'Açık'), h('option', { value: 'system' }, 'Sistem'));
+  theme.value = s.theme; theme.addEventListener('change', () => { s.theme = theme.value; saveSettings(); applyTheme(); });
+  const retort = h('select', { class: 'input', 'aria-label': 'Küfür ve hakarete karşılık' },
+    h('option', { value: 'off' }, 'Kapalı — her zaman nazik'),
+    h('option', { value: 'firm' }, 'Sert — küfürsüz, ağzının payını verir (varsayılan)'),
+    h('option', { value: 'profane' }, 'Küfürlü — aynı dille karşılık verir (18+)'));
+  const adult = h('input', { type: 'checkbox' }); adult.checked = !!s.adult;
+  const adultRow = h('label', { class: 'check', style: 'margin-top:8px' }, adult, h('span', {}, '18 yaşından büyüğüm; küfürlü yanıtları bu tarayıcıda kendi isteğimle açıyorum.'));
+  const syncRetort = () => { adultRow.hidden = retort.value !== 'profane'; };
+  retort.value = s.retort; syncRetort();
+  retort.addEventListener('change', () => { s.retort = retort.value; saveSettings(); syncRetort(); if (retort.value === 'profane' && !s.adult) toast('Küfürlü modu açmak için 18+ onayını işaretle; o zamana kadar sert (küfürsüz) mod kullanılır.', 'warn', 6000); });
+  adult.addEventListener('change', () => { s.adult = adult.checked; saveSettings(); });
+  const lang = h('select', { class: 'input' }, h('option', { value: 'tr-TR' }, 'Türkçe'), h('option', { value: 'en-US' }, 'English'), h('option', { value: 'de-DE' }, 'Deutsch'));
+  lang.value = s.sttLang; lang.addEventListener('change', () => { s.sttLang = lang.value; saveSettings(); });
+  panel.append(h('h3', {}, 'Kişiselleştirme'), h('p', { class: 'hint' }, 'Bu bilgiler yalnızca senin kontrolündedir: istediğin zaman değiştirebilir veya silebilirsin. Hassas bilgi (şifre, kimlik no vb.) yazma.'),
+    h('div', { class: 'field' }, h('label', {}, 'Adın'), name),
+    h('div', { class: 'field' }, h('label', {}, 'Hafıza — asistanın her sohbette bilmesini istediğin bilgiler'), mem, h('p', { class: 'hint' }, 'Her isteğin sistem talimatına eklenir. En fazla 4000 karakter kullanılır.')),
+    h('div', { class: 'field' }, h('label', {}, 'Küfür ve hakarete karşılık'), retort, adultRow,
+      h('p', { class: 'hint' }, 'Bu ayar yalnızca bu tarayıcıda geçerlidir; bağlantıyı açan diğer kişiler varsayılan olarak sert ama küfürsüz modu görür. Irk, din, cinsiyet gibi konularda hakaret, aileye yönelik ya da cinsel küfür ve tehdit hiçbir modda üretilmez. Bazı modeller (özellikle Gemini) küfürlü yanıtı kendi filtresiyle engelleyebilir.')),
+    h('div', { class: 'field' }, h('label', {}, 'Tema'), theme),
+    h('div', { class: 'field' }, h('label', {}, 'Ses tanıma ve sesli okuma dili'), lang));
+}
+function tabData(panel) {
+  const bytes = Object.values(STORE).reduce((n, k) => n + (localStorage.getItem(k) || '').length * 2, 0);
+  const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+  file.addEventListener('change', async () => {
+    const f = file.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()); const incoming = Array.isArray(j.chats) ? j.chats : [];
+      const ids = new Set(S.chats.map(c => c.id)); let n = 0;
+      for (const c of incoming) if (c && c.id && Array.isArray(c.messages) && !ids.has(c.id)) { S.chats.push(c); n++; }
+      saveChats(); renderSidebar(); toast(`${n} sohbet içe aktarıldı.`, 'ok');
+    } catch (e) { toast('Dosya okunamadı: geçerli bir dışa aktarma dosyası değil.', 'error'); }
+  });
+  panel.append(h('h3', {}, 'Veriler'), h('p', { class: 'hint' }, `Tüm veriler yalnızca bu tarayıcıda saklanır; hiçbir sunucuya yüklenmez. Kullanılan alan: ~${fmtSize(bytes)} (tarayıcı sınırı genellikle 5 MB).`),
+    h('div', { class: 'row', style: 'margin-bottom:12px' },
+      h('button', { class: 'btn', type: 'button', html: ic('download', 16) + 'Sohbetleri dışa aktar (.json)', onclick: () => saveBlob(new Blob([JSON.stringify({ app: BRAND.name, version: VERSION, exported: new Date().toISOString(), chats: S.chats }, (k, v) => k === 'dataUrl' ? undefined : v, 2)], { type: 'application/json' }), `${slug(BRAND.name)}-sohbetler.json`) }),
+      h('button', { class: 'btn', type: 'button', html: ic('arrowUp', 16) + 'İçe aktar', onclick: () => file.click() }), file),
+    h('p', { class: 'hint', style: 'margin-bottom:12px' }, 'Dışa aktarılan dosyada API anahtarların bulunmaz.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn btn-danger', type: 'button', html: ic('trash', 16) + 'Tüm sohbetleri sil', onclick: () => { if (confirm('Tüm sohbetler kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')) { stopGeneration(); S.chats = []; S.currentId = null; saveChats(); renderSidebar(); renderChat(); showTab('data'); toast('Tüm sohbetler silindi.', 'ok'); } } }),
+      h('button', { class: 'btn btn-danger', type: 'button', html: ic('trash', 16) + 'Her şeyi sil (anahtarlar dâhil)', onclick: () => { if (confirm('Sohbetler, ayarlar, API anahtarları ve kayıtlar bu tarayıcıdan kalıcı olarak silinsin mi?')) { stopGeneration(); Object.values(STORE).forEach(k => localStorage.removeItem(k)); location.reload(); } } })));
+}
+
+/* =====================================================================
+   16) SİSTEM DURUMU
+   ===================================================================== */
+function openStatus() {
+  const dlg = $('#statusDlg');
+  const row = (state, title, note) => h('div', { class: 'st-row' }, h('span', { class: 'st-dot ' + state }), h('span', {}, title), h('span', { class: 'st-note' }, note));
+  const list = h('div', { class: 'status-list' });
+  const ready = PROVIDER_IDS.filter(p => Providers[p].ready());
+  list.append(h('div', { class: 'st-sec' }, 'Çekirdek'),
+    row(ready.length ? 'ok' : 'warn', 'Sohbet motoru (akışlı yanıt)', ready.length ? `${ready.length} sağlayıcı bağlı` : 'API anahtarı bekleniyor'),
+    row('ok', 'Model yönlendirici', S.settings.route.mode === 'manual' ? 'Sabit model' : 'Otomatik'),
+    row('ok', 'Sıfır maliyet koruması', `Aktif · bugün ${Guard.total()} istek, ${Guard.usage().blocked || 0} engel`),
+    row('ok', 'Derin düşünme hattı', S.settings.deep ? 'Varsayılan açık' : 'Hazır (isteğe bağlı)'),
+    row(retortMode() === 'off' ? 'off' : 'ok', 'Küfre karşılık', { off: 'Kapalı', firm: 'Sert (küfürsüz)', profane: 'Küfürlü (18+)' }[retortMode()]));
+  list.append(h('div', { class: 'st-sec' }, 'Sağlayıcılar'));
+  for (const p of PROVIDER_IDS) { const [cls, txt] = provStatusText(p); list.append(row(cls === 'ok' ? 'ok' : cls === 'err' ? 'err' : cls === 'warn' ? 'warn' : 'off', PMETA[p].label, Guard.exhausted(p) ? 'Günlük sınır doldu' : txt)); }
+  list.append(h('div', { class: 'st-sec' }, 'Araçlar'),
+    row(window.marked && window.DOMPurify ? 'ok' : 'err', 'Markdown ve güvenli HTML (XSS koruması)', window.marked ? 'Hazır' : 'Yüklenemedi — düz metin modu'),
+    row(window.hljs ? 'ok' : 'warn', 'Sözdizimi renklendirme', window.hljs ? 'Hazır' : 'Yüklenemedi'),
+    row(window.katex ? 'ok' : 'warn', 'Matematik formülleri (KaTeX)', window.katex ? 'Hazır' : 'Yüklenemedi'),
+    row('ok', 'JavaScript çalıştırma (Web Worker)', 'Hazır · 8 sn zaman aşımı'),
+    row(Py.state === 'ready' ? 'ok' : Py.state === 'error' ? 'err' : Py.state === 'loading' ? 'warn' : 'off', 'Python çalıştırma (Pyodide)', Py.state === 'ready' ? 'Hazır · Python ' + Py.version : Py.state === 'loading' ? 'Yükleniyor…' : Py.state === 'error' ? 'Hata: ' + Py.error.slice(0, 60) : 'İlk çalıştırmada indirilir (~10 MB)'),
+    row('ok', 'HTML/oyun önizleme (korumalı iframe)', 'Hazır'),
+    row('ok', 'Otomatik sözdizimi kontrolü', S.settings.autoCheck ? 'Açık' : 'Kapalı'),
+    row(Speech.sttOK() ? 'ok' : 'off', 'Ses tanıma (konuşmadan yazıya)', Speech.sttOK() ? 'Destekleniyor' : 'Bu tarayıcı desteklemiyor'),
+    row(Speech.ttsOK() ? 'ok' : 'off', 'Sesli okuma', Speech.ttsOK() ? 'Destekleniyor' : 'Desteklenmiyor'),
+    row('ok', 'Yerel geçmiş ve hafıza', `${S.chats.length} sohbet`));
+  list.append(h('div', { class: 'st-sec' }, 'Bu sürümde henüz yok (planlandı)'),
+    row('off', 'İnternette araştırma ve haberler', 'Ücretsiz arama altyapısı (ör. SearXNG) gerekir'),
+    row('off', 'Görsel ve video üretimi', 'Yerel GPU modeli gerekir'),
+    row('off', 'PDF / Word / Excel analizi', 'Planlandı'),
+    row('off', 'Hesap sistemi, sunucu, yönetici paneli', 'Planlandı (FastAPI + PostgreSQL)'));
+  dlg.replaceChildren(h('div', { class: 'dlg' },
+    h('div', { class: 'dlg-head' }, h('span', { html: ic('activity') }), h('h2', { id: 'stTitle' }, 'Sistem durumu'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Kapat', html: ic('x'), onclick: () => dlg.close() })),
+    h('div', { class: 'dlg-body' }, list)));
+  dlg.showModal();
+}
+
+/* =====================================================================
+   17) TEMA, BAŞLATMA, OLAYLAR
+   ===================================================================== */
+function applyTheme() {
+  const t = S.settings.theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : S.settings.theme;
+  document.documentElement.dataset.theme = t;
+  $('meta[name="theme-color"]').content = t === 'light' ? '#f6f7f9' : '#0b0f16';
+  $('#themeToggle').innerHTML = ic(t === 'light' ? 'moon' : 'sun', 18);
+}
+function updateDeep() { const b = $('#deepToggle'); b.setAttribute('aria-pressed', String(!!S.settings.deep)); }
+function exportChatMd() {
+  const chat = currentChat(); if (!chat || !chat.messages.length) return toast('Dışa aktarılacak sohbet yok.', 'warn');
+  const md = `# ${chat.title}\n\n_${new Date(chat.created).toLocaleString('tr-TR')} · ${BRAND.name}_\n\n` + chat.messages.map(m => (m.role === 'user' ? '## Sen\n\n' : `## ${BRAND.name}${m.meta && m.meta.model ? ` _(${shortModel(m.meta.model)})_` : ''}\n\n`) + (m.content || (m.meta && m.meta.error) || '') + ((m.attachments || []).length ? '\n\n_Ekler: ' + m.attachments.map(a => a.name).join(', ') + '_' : '')).join('\n\n---\n\n');
+  saveBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), slug(chat.title) + '.md');
+}
+function init() {
+  setupMarkdown();
+  // Marka
+  document.title = BRAND.name;
+  $('#brandMark').innerHTML = logoSVG(32);
+  $('#brandName').textContent = BRAND.name;
+  $('#brandTag').textContent = BRAND.tagline;
+  $('#favicon').href = 'data:image/svg+xml,' + encodeURIComponent(logoSVG(64));
+  for (const el of $$('[data-ic]')) el.outerHTML = ic(el.dataset.ic, el.dataset.ic === 'chevron' ? 16 : 18);
+  $('#sendBtn').innerHTML = ic('arrowUp', 18, 2.2);
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#newChat kbd').textContent = '⌘ ⇧ O';
+  applyTheme(); updateDeep(); updateModelBtn(); updateGuardPill();
+  if (Speech.sttOK()) $('#micBtn').hidden = false;
+  if (isTouch() || innerWidth < 600) $('#input').placeholder = 'Mesajını yaz…';
+  renderSidebar(); renderChat();
+  // Olaylar
+  $('#composer').addEventListener('submit', e => { e.preventDefault(); submitComposer(); });
+  const input = $('#input');
+  input.addEventListener('input', () => { autoGrow(); updateRouteHint(); });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isTouch()) { e.preventDefault(); submitComposer(); } });
+  input.addEventListener('paste', e => { const files = [...(e.clipboardData ? e.clipboardData.files : [])]; if (files.length) { e.preventDefault(); addFiles(files); } });
+  $('#attachBtn').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+  $('#micBtn').addEventListener('click', () => Speech.toggle());
+  $('#deepToggle').addEventListener('click', () => { S.settings.deep = !S.settings.deep; saveSettings(); updateDeep(); toast(S.settings.deep ? 'Derin düşünme açık: analiz → yazım → kontrol (3 istek).' : 'Derin düşünme kapalı: tek aşamalı hızlı yanıt.', 'info', 2600); });
+  $('#newChat').addEventListener('click', newChat); $('#newChatTop').addEventListener('click', newChat);
+  $('#brandLink').addEventListener('click', e => { e.preventDefault(); newChat(); });
+  $('#chatSearch').addEventListener('input', e => { S.query = e.target.value; renderSidebar(); });
+  $('#openSettings').addEventListener('click', () => { closeSidebar(); openSettings(); });
+  $('#openStatus').addEventListener('click', () => { closeSidebar(); openStatus(); });
+  $('#guardPill').addEventListener('click', () => { closeSidebar(); openSettings('guard'); });
+  $('#themeToggle').addEventListener('click', () => { S.settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveSettings(); applyTheme(); });
+  $('#sbOpen').addEventListener('click', openSidebar); $('#sbClose').addEventListener('click', closeSidebar); $('#scrim').addEventListener('click', closeSidebar);
+  $('#exportChat').addEventListener('click', exportChatMd);
+  $('#modelBtn').addEventListener('click', e => { e.stopPropagation(); $('#modelMenu').hidden ? openModelMenu() : closeModelMenu(); });
+  document.addEventListener('click', e => { if (!$('#modelMenu').hidden && !e.target.closest('.model-picker')) closeModelMenu(); });
+  const sc = $('#scroller');
+  sc.addEventListener('scroll', () => { const near = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 140; stick = near; $('#toBottom').hidden = near; }, { passive: true });
+  $('#toBottom').addEventListener('click', () => { stick = true; sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }); });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') { e.preventDefault(); newChat(); }
+    if (e.key === 'Escape') { if (!$('#modelMenu').hidden) closeModelMenu(); else if (S.streaming && !document.querySelector('dialog[open]')) stopGeneration(); closeSidebar(); }
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); input.focus(); }
+  });
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => { if ([...(e.dataTransfer ? e.dataTransfer.types : [])].includes('Files')) { dragDepth++; $('#dropZone').hidden = false; } });
+  window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#dropZone').hidden = true; });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('#dropZone').hidden = true; if (e.dataTransfer && e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (S.settings.theme === 'system') applyTheme(); });
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+  // Hazır sağlayıcıların model listelerini arka planda tazele
+  for (const p of PROVIDER_IDS) if (Providers[p].ready() && Models.stale(p)) Models.refresh(p).then(updateRouteHint).catch(() => {});
+  if (!isTouch()) input.focus();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
