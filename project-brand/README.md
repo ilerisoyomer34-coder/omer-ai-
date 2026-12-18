@@ -1,4 +1,4 @@
-# PROJECT BRAND — Düşünen, kod yazan yapay zekâ (v1.1)
+# PROJECT BRAND — Düşünen, kod yazan yapay zekâ (v1.2)
 
 Tek dosyalık (`index.html`), sunucusuz ve **sıfır maliyetli** yapay zekâ asistanı. Tarayıcıda çalışır; GitHub Pages'te ücretsiz yayınlanabilir.
 

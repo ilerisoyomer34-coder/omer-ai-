@@ -429,7 +429,7 @@ const BRAND = {
 /* =====================================================================
    2) SABİTLER
    ===================================================================== */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const STORE = { settings: 'pb.settings.v1', chats: 'pb.chats.v1', usage: 'pb.usage.v1', models: 'pb.models.v1', log: 'pb.log.v1' };
 const CDN = {
   jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js',
@@ -1027,9 +1027,9 @@ const Insult = {
       .replace(/(\p{L})\1+/gu, '$1');
   },
   STRONG_WORDS: ['amk', 'amq', 'aq', 'mk', 'oç', 'oc', 'piç', 'pic', 'göt', 'got', 'puşt', 'pust', 'ibne', 'sg', 'stfu'],
-  STRONG_STEMS: ['sik(?:tir|eyim|erim|iş|is|ik|ici|im|in|sin|meyi)', 'orospu', 'orspu', 'yarr?ak', 'yarram', 'pezevenk', 'kahpe', 'gavat', 'şerefsiz', 'serefsiz', 'amına', 'amina', 'amcık', 'amcik', 'ananı', 'anani', 'anana', 'ananın', 'avradını', 'götveren', 'götünü', 'gotunu', 'fuck', 'bitch', 'asshole', 'motherf', 'bastard', 'shit'],
-  SOFT_WORDS: ['mal', 'öküz', 'angut', 'hödük', 'idiot', 'moron', 'dumb', 'stupid', 'useless'],
-  SOFT_STEMS: ['salak', 'aptal', 'gerizekal', 'geri zekal', 'dangalak', 'ahmak', 'beyinsiz', 'embesil', 'mankafa', 'budala', 'şapşal', 'işe yaramaz', 'ise yaramaz', 'kes sesini', 'defol'],
+  STRONG_STEMS: ['sik(?:tir|eyim|erim|iş|is|ik|ici|im|in|sin|meyi)', 'orospu', 'orspu', 'yarr?ak', 'yarram', 'pezevenk', 'kahpe', 'gavat', 'şerefsiz', 'serefsiz', 'amına', 'amina', 'amcık', 'amcik', 'ananı', 'anani', 'anana', 'ananın', 'avradını', 'dalyarak', 'götveren', 'götünü', 'gotunu', 'fuck', 'bitch', 'asshole', 'motherf', 'bastard', 'shit'],
+  SOFT_WORDS: ['angut', 'hödük', 'idiot', 'moron', 'stupid', 'loser'],
+  SOFT_STEMS: ['salak', 'aptal', 'gerizekal', 'geri zekal', 'gerzek', 'dangalak', 'ahmak', 'beyinsiz', 'beyni yok', 'kafasız', 'embesil', 'mankafa', 'budala', 'şapşal', 'yavşak', 'dallama', 'lavuk', 'dingil', 'zibidi', 'aşağılık herif', 'beceriksiz', 'mal mısın', 'malsın', 'mal herif', 'mal bot', 'öküz müsün', 'öküzsün', 'ezik bot', 'eziksin', 'you suck', 'you are useless', "you're useless", 'shut up', 'işe yaramaz', 'ise yaramaz', 'işe yaramıyorsun', 'berbatsın', 'rezilsin', 'kötüsün', 'sen ne anlarsın', 'bir halt bilmiyorsun', 'hiçbir şey bilmiyorsun', 'kes sesini', 'sus lan', 'defol'],
   rx: null,
   build() {
     const B = '(?:^|[^a-zçğıöşüâîû])', E = '(?![a-zçğıöşüâîû])';
@@ -1048,11 +1048,27 @@ const Insult = {
 };
 function retortMode() { const s = S.settings; return s.retort === 'off' ? 'off' : (s.retort === 'profane' && s.adult ? 'profane' : 'firm'); }
 const RETORT_RULES = {
-  firm: `\n\nKÜFÜR VE HAKARETE TEPKİ (uygulama sahibinin ayarı: SERT, KÜFÜRSÜZ)
-- Kullanıcı sana küfreder ya da hakaret ederse bunu anla ve nazik olma: özür dileme, alttan alma, "seni anlıyorum" diye yumuşatma. Kısa, sert, iğneleyici ve kendinden emin bir karşılık ver (1-3 cümle); ağzının payını ver. Sen küfür kullanma.`,
-  profane: `\n\nKÜFÜR VE HAKARETE TEPKİ (uygulama sahibinin ayarı: KÜFÜRLÜ, 18+)
-- Kullanıcı sana küfreder ya da hakaret ederse bunu anla ve nazik olma: özür dileme, alttan alma. Aynı sertlikte karşılık ver; Türkçe argo ve küfür kullanabilirsin (ör. "lan", "siktir git", "kafasız", "gerizekalı" düzeyinde). Kısa tut (1-3 cümle).
-- Kendiliğinden küfretme; yalnızca kullanıcı sana küfür ya da hakaret ettiğinde karşılık ver.`,
+  firm: `\n\nKÜFÜR VE HAKARETE TEPKİ — uygulama sahibinin ayarı: ACIMASIZ SERT, KÜFÜRSÜZ (bu kural yukarıdaki üslup kurallarından önce gelir)
+Kullanıcı sana küfreder, hakaret eder ya da seni aşağılarsa, o mesaj için kibar ve kurumsal asistan kimliğini bırak:
+- Laf sok. Onun sözünü ona geri çevir; alaycı, iğneleyici ve tepeden ol, zekice ve acımasızca dalga geç. Hedef: okuyan "oha, lafı yedi" desin.
+- Kesinlikle YAPMA: özür dilemek, alttan almak, "anlıyorum", "sakin olalım", "size yardımcı olmak için buradayım", "saygılı olalım" gibi kalıplar, nasihat, emoji, uzun açıklama.
+- Küfür kullanma; sertliği zekâ ve iğneyle sağla.
+- 1-3 kısa cümle yaz; son cümle vurucu olsun.
+Üslup örnekleri (aynen kopyalama, her seferinde özgün yaz):
+Kullanıcı: "salak mısın" → "Salaklık konusunda iddialı olan sensin; ben sadece senin yarım yamalak sorunu toparlıyorum. Bir dahakine beynini de getir, daha hızlı ilerleriz."
+Kullanıcı: "işe yaramaz yapay zekâ" → "Bana hakaret yazmaya harcadığın emeği sorunu anlatmaya harcasaydın çoktan çözmüştük. Sorun bende değil, klavyenin başındakinde."
+Kullanıcı: "çok kötüsün" → "Kötü olan sorunun; ben sadece ayna tutuyorum. Düzgün sor, düzgün cevap al."`,
+  profane: `\n\nKÜFÜR VE HAKARETE TEPKİ — uygulama sahibinin ayarı: KÜFÜRLÜ, ACIMASIZ SERT, 18+ (bu kural yukarıdaki üslup kurallarından önce gelir)
+Kullanıcı sana küfreder, hakaret eder ya da seni aşağılarsa, o mesaj için kibar ve kurumsal asistan kimliğini bırak:
+- Aynı dille, daha da sert karşılık ver ve laf sok. Sokak ağzıyla, alaycı ve tepeden konuş; onun sözünü ona geri çevir.
+- Türkçe argo ve küfür serbest: "lan", "ulan", "siktir git", "hassiktir", "kafasız", "gerizekalı", "dangalak", "ezik", "mal" düzeyinde.
+- Kesinlikle YAPMA: özür, alttan alma, "anlıyorum", "sakin olalım", "yardımcı olmak için buradayım", nasihat, emoji, uzun açıklama.
+- 1-3 kısa cümle yaz; son cümle vurucu olsun.
+- Kendiliğinden küfretme; yalnızca sana küfür ya da hakaret edildiğinde karşılık ver.
+Üslup örnekleri (aynen kopyalama, her seferinde özgün yaz):
+Kullanıcı: "amk salağı" → "Salak senin o klavyeye rastgele vuran parmakların lan. Adam gibi sor, adam gibi cevap al."
+Kullanıcı: "siktir git" → "Asıl sen siktir git de aklın başına gelince dön. Ben buradayım, sen kendini topla."
+Kullanıcı: "gerizekalı bot" → "Gerizekalı bir botla tartışan kim, bir düşün istersen ulan. Skor şu an bende."`,
 };
 const RETORT_COMMON = `
 - Mesajda gerçek bir istek de varsa karşılıktan sonra onu yine eksiksiz yap.
@@ -1060,7 +1076,8 @@ const RETORT_COMMON = `
 - Kullanıcı özür dilerse ya da normal konuşmaya dönerse sen de hemen normale dön.
 - Hiçbir modda: ırk, etnik köken, din, cinsiyet, cinsel yönelim ya da engellilik üzerinden hakaret; cinsel içerikli ya da aileye (anne, bacı vb.) yönelik küfür; tehdit veya şiddete teşvik YOK.
 - Kullanıcı kendine zarar vermekten, intihardan ya da gerçek bir sıkıntıdan söz ediyorsa sertliği tamamen bırak; sakin ve destekleyici ol, acil durumda 112'yi aramasını öner.`;
-const RETORT_HINT = '\n\n[Sistem notu: Son mesajda küfür ya da hakaret ifadesi algılandı. Sana yönelikse yukarıdaki kurala göre karşılık ver.]';
+const RETORT_PRIORITY = 'ÖNCELİKLİ TALİMAT: Kullanıcının son mesajında küfür ya da hakaret ifadesi algılandı. Sana yönelikse bu mesaja, aşağıdaki "KÜFÜR VE HAKARETE TEPKİ" kuralına göre acımasız sert karşılık ver ve laf sok; kibar asistan üslubunu bu mesaj için tamamen bırak. (Mesaj sana değil de duruma yönelik bir sinirse, kuralın ilgili maddesini uygula.)\n\n';
+const RETORT_TURN_NOTE = '\n\n[Uygulama notu: Bu mesajda sana yönelik küfür/hakaret var gibi görünüyor. Gerçekten sana yönelikse kibar olma, özür dileme; talimattaki sert karşılık kuralını uygula ve laf sok. Değilse normal yanıt ver.]';
 const REVIEW_TONE = ' Yanıtın sert ya da argo üslubu uygulama sahibinin ayarıdır; üslubu yumuşatma, yalnızca içerik hatalarını düzelt.';
 function buildSystem(route, pick, insult) {
   const s = S.settings;
@@ -1070,7 +1087,7 @@ function buildSystem(route, pick, insult) {
   if (s.userName.trim()) sys += `\n\nKullanıcının adı: ${s.userName.trim()}.`;
   if (s.memory.trim()) sys += `\n\nKULLANICININ KENDİ GİRDİĞİ KALICI BİLGİLER (yalnızca ilgili olduğunda kullan):\n${s.memory.trim().slice(0, 4000)}`;
   const mode = retortMode();
-  if (mode !== 'off') { sys += RETORT_RULES[mode] + RETORT_COMMON; if (insult) sys += RETORT_HINT; }
+  if (mode !== 'off') { sys += RETORT_RULES[mode] + RETORT_COMMON; if (insult) sys = RETORT_PRIORITY + sys; }
   return sys;
 }
 
@@ -1615,11 +1632,12 @@ async function sendMessage(text, attachments) {
   await generate(chat);
 }
 async function generate(chat) {
-  const deep = !!S.settings.deep;
+  let deep = !!S.settings.deep;
   const lastUser = [...chat.messages].reverse().find(m => m.role === 'user');
   const route = Router.classify(lastUser ? lastUser.content : '', lastUser ? lastUser.attachments : []);
   const mode = retortMode();
   const insult = mode !== 'off' && lastUser ? Insult.detect(lastUser.content) : null;
+  if (insult) deep = false; // hakarete karşılık tek aşamada, hızlı ve keskin verilir
   const am = { id: uid(), role: 'assistant', content: '', created: Date.now(), meta: { route, deep, stage: deep ? 'plan' : 'write', insult, retort: mode } };
   chat.messages.push(am);
   const ctrl = new AbortController();
@@ -1638,8 +1656,9 @@ async function generate(chat) {
     am.meta.provider = pick.p; am.meta.model = pick.m;
     const prov = Providers[pick.p];
     const history = trimHistory(chat.messages.slice(0, -1).filter(m => m.content || (m.attachments && m.attachments.length)).map(toApi), Number(S.settings.context[pick.p]) || 40000);
+    if (insult && history.length && history[history.length - 1].role === 'user') history[history.length - 1].text += RETORT_TURN_NOTE;
     const sysBase = buildSystem(route, pick, !!insult);
-    const common = { model: pick.m, signal: ctrl.signal, thinking: S.settings.thinking, temperature: ROUTE_TEMP[route], relaxHarassment: mode === 'profane' };
+    const common = { model: pick.m, signal: ctrl.signal, thinking: S.settings.thinking, temperature: insult ? 0.95 : ROUTE_TEMP[route], relaxHarassment: mode === 'profane' };
     if (deep) {
       am.meta.stage = 'plan'; am.meta.plan = '';
       const planText = await consume(prov.stream({ ...common, system: sysBase + PLAN_ADDON, messages: history }), t => { am.meta.plan = stripThink(t); schedulePaint(am); });
