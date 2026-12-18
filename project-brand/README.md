@@ -1,4 +1,4 @@
-# PROJECT BRAND — Düşünen, kod yazan yapay zekâ (v1.0)
+# PROJECT BRAND — Düşünen, kod yazan yapay zekâ (v1.1)
 
 Tek dosyalık (`index.html`), sunucusuz ve **sıfır maliyetli** yapay zekâ asistanı. Tarayıcıda çalışır; GitHub Pages'te ücretsiz yayınlanabilir.
 
@@ -36,6 +36,7 @@ Not: Aynı `KULLANICIADI.github.io` alan adındaki tüm sayfalar aynı tarayıc�
 | Sıfır maliyet koruması (izinli adresler, ücretsiz model doğrulaması, OpenRouter `max_price=0`, günlük sınırlar) | ✅ |
 | Dosya/görsel ekleme, sesle yazma, sesli okuma, sohbet geçmişi, arama, dışa/içe aktarma | ✅ |
 | Kullanıcı kontrollü hafıza, koyu/açık tema, mobil uyumlu arayüz | ✅ |
+| Küfre/hakarete karşılık: Kapalı · Sert (küfürsüz, varsayılan) · Küfürlü (18+ onayıyla, yalnızca o tarayıcıda) | ✅ |
 | İnternet araştırması, görsel/video üretimi, PDF/Word/Excel, hesap sistemi, yönetici paneli | ⏳ Sonraki fazlar |
 
 ## Marka adını değiştirme

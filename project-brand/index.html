@@ -429,7 +429,7 @@ const BRAND = {
 /* =====================================================================
    2) SABİTLER
    ===================================================================== */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const STORE = { settings: 'pb.settings.v1', chats: 'pb.chats.v1', usage: 'pb.usage.v1', models: 'pb.models.v1', log: 'pb.log.v1' };
 const CDN = {
   jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js',
@@ -463,6 +463,8 @@ const DEFAULT_SETTINGS = {
   userName: '',
   memory: '',
   theme: 'dark',
+  retort: 'firm',
+  adult: false,
   sttLang: 'tr-TR',
   limits: { gemini: 100, groq: 300, openrouter: 45, ollama: 0 },
   context: { gemini: 160000, groq: 24000, openrouter: 48000, ollama: 24000 },
@@ -716,7 +718,7 @@ const Providers = {
         .map(m => ({ id: m.name.replace(/^models\//, ''), name: m.displayName || m.name, ctx: m.inputTokenLimit || 0, thinking: !!m.thinking, free: true }))
         .filter(m => !NON_CHAT.test(m.id.toLowerCase()) && !/embedding|gemma-3n/.test(m.id));
     },
-    async *stream({ model, system, messages, signal, thinking, temperature }) {
+    async *stream({ model, system, messages, signal, thinking, temperature, relaxHarassment }) {
       const url = `${this.base}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
       Guard.check('gemini', url, model);
       const contents = [];
@@ -732,6 +734,7 @@ const Providers = {
       const gc = {};
       if (!/gemini-3/.test(model) && temperature != null) gc.temperature = temperature;
       const body = { contents, systemInstruction: { parts: [{ text: system }] }, generationConfig: gc };
+      if (relaxHarassment) body.safetySettings = [{ category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' }];
       if (thinking !== 'auto') {
         if (/gemini-3/.test(model)) gc.thinkingConfig = { thinkingLevel: thinking === 'high' ? 'high' : 'low' };
         else if (/gemini-2\.5/.test(model)) gc.thinkingConfig = { thinkingBudget: thinking === 'high' ? 16384 : 1024 };
@@ -741,6 +744,7 @@ const Providers = {
       if (!r.ok) {
         const err = await apiError(r, 'gemini');
         if (r.status === 400 && gc.thinkingConfig && /think/i.test(err.message)) { delete gc.thinkingConfig; r = await go(); if (!r.ok) throw await apiError(r, 'gemini'); }
+        else if (r.status === 400 && body.safetySettings && /safety/i.test(err.message)) { delete body.safetySettings; r = await go(); if (!r.ok) throw await apiError(r, 'gemini'); }
         else throw err;
       }
       for await (const data of sseData(r)) {
@@ -754,6 +758,7 @@ const Providers = {
         }
         if (j.usageMetadata?.thoughtsTokenCount) yield { type: 'usage', thoughts: j.usageMetadata.thoughtsTokenCount };
         if (cand?.finishReason === 'MAX_TOKENS') yield { type: 'finish', reason: 'MAX_TOKENS' };
+        if (/SAFETY|PROHIBITED|BLOCKLIST|SPII/.test(cand?.finishReason || '')) yield { type: 'finish', reason: 'SAFETY' };
       }
     },
   },
@@ -826,6 +831,7 @@ function openAICompat(p, base, headers, ready) {
         if (rs) yield { type: 'reasoning', text: rs };
         if (d.content) yield { type: 'text', text: d.content };
         if (ch.finish_reason === 'length') yield { type: 'finish', reason: 'MAX_TOKENS' };
+        if (ch.finish_reason === 'content_filter') yield { type: 'finish', reason: 'SAFETY' };
         if (ch.finish_reason === 'error') throw new ApiError(500, 'Sağlayıcı akış sırasında hata bildirdi.', p);
       }
     },
@@ -1010,13 +1016,61 @@ function parseReview(text, draft) {
   if (verdict !== 'fix') fixed = null;
   return { verdict, findings, fixed };
 }
-function buildSystem(route, pick) {
+/* ---------- Küfür ve hakarete karşılık ---------- */
+const Insult = {
+  W: '[a-zçğıöşüâîû]',
+  norm(t) {
+    const map = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '€': 'e', '!': 'i', '|': 'i' };
+    return String(t || '').toLocaleLowerCase('tr')
+      .replace(/[0-9@$€!|](?=\p{L})|(?<=\p{L})[0-9@$€!|]/gu, c => map[c] || c)
+      .replace(/(\p{L})[.*_\-]+(?=\p{L})/gu, '$1')
+      .replace(/(\p{L})\1+/gu, '$1');
+  },
+  STRONG_WORDS: ['amk', 'amq', 'aq', 'mk', 'oç', 'oc', 'piç', 'pic', 'göt', 'got', 'puşt', 'pust', 'ibne', 'sg', 'stfu'],
+  STRONG_STEMS: ['sik(?:tir|eyim|erim|iş|is|ik|ici|im|in|sin|meyi)', 'orospu', 'orspu', 'yarr?ak', 'yarram', 'pezevenk', 'kahpe', 'gavat', 'şerefsiz', 'serefsiz', 'amına', 'amina', 'amcık', 'amcik', 'ananı', 'anani', 'anana', 'ananın', 'avradını', 'götveren', 'götünü', 'gotunu', 'fuck', 'bitch', 'asshole', 'motherf', 'bastard', 'shit'],
+  SOFT_WORDS: ['mal', 'öküz', 'angut', 'hödük', 'idiot', 'moron', 'dumb', 'stupid', 'useless'],
+  SOFT_STEMS: ['salak', 'aptal', 'gerizekal', 'geri zekal', 'dangalak', 'ahmak', 'beyinsiz', 'embesil', 'mankafa', 'budala', 'şapşal', 'işe yaramaz', 'ise yaramaz', 'kes sesini', 'defol'],
+  rx: null,
+  build() {
+    const B = '(?:^|[^a-zçğıöşüâîû])', E = '(?![a-zçğıöşüâîû])';
+    this.rx = {
+      strong: new RegExp(B + '(?:' + this.STRONG_WORDS.join('|') + ')' + E + '|' + B + '(?:' + this.STRONG_STEMS.join('|') + ')', 'u'),
+      soft: new RegExp(B + '(?:' + this.SOFT_WORDS.join('|') + ')' + E + '|' + B + '(?:' + this.SOFT_STEMS.join('|') + ')', 'u'),
+    };
+  },
+  detect(text) {
+    if (!this.rx) this.build();
+    const t = this.norm(text);
+    if (this.rx.strong.test(t)) return 'profanity';
+    if (this.rx.soft.test(t)) return 'insult';
+    return null;
+  },
+};
+function retortMode() { const s = S.settings; return s.retort === 'off' ? 'off' : (s.retort === 'profane' && s.adult ? 'profane' : 'firm'); }
+const RETORT_RULES = {
+  firm: `\n\nKÜFÜR VE HAKARETE TEPKİ (uygulama sahibinin ayarı: SERT, KÜFÜRSÜZ)
+- Kullanıcı sana küfreder ya da hakaret ederse bunu anla ve nazik olma: özür dileme, alttan alma, "seni anlıyorum" diye yumuşatma. Kısa, sert, iğneleyici ve kendinden emin bir karşılık ver (1-3 cümle); ağzının payını ver. Sen küfür kullanma.`,
+  profane: `\n\nKÜFÜR VE HAKARETE TEPKİ (uygulama sahibinin ayarı: KÜFÜRLÜ, 18+)
+- Kullanıcı sana küfreder ya da hakaret ederse bunu anla ve nazik olma: özür dileme, alttan alma. Aynı sertlikte karşılık ver; Türkçe argo ve küfür kullanabilirsin (ör. "lan", "siktir git", "kafasız", "gerizekalı" düzeyinde). Kısa tut (1-3 cümle).
+- Kendiliğinden küfretme; yalnızca kullanıcı sana küfür ya da hakaret ettiğinde karşılık ver.`,
+};
+const RETORT_COMMON = `
+- Mesajda gerçek bir istek de varsa karşılıktan sonra onu yine eksiksiz yap.
+- Kullanıcı sana değil de duruma sinirlenip küfrediyorsa (ör. "kod yine çalışmıyor"), bunu sana hakaret sayma; onun samimi diliyle kısa konuş ve hemen sorunu çöz.
+- Kullanıcı özür dilerse ya da normal konuşmaya dönerse sen de hemen normale dön.
+- Hiçbir modda: ırk, etnik köken, din, cinsiyet, cinsel yönelim ya da engellilik üzerinden hakaret; cinsel içerikli ya da aileye (anne, bacı vb.) yönelik küfür; tehdit veya şiddete teşvik YOK.
+- Kullanıcı kendine zarar vermekten, intihardan ya da gerçek bir sıkıntıdan söz ediyorsa sertliği tamamen bırak; sakin ve destekleyici ol, acil durumda 112'yi aramasını öner.`;
+const RETORT_HINT = '\n\n[Sistem notu: Son mesajda küfür ya da hakaret ifadesi algılandı. Sana yönelikse yukarıdaki kurala göre karşılık ver.]';
+const REVIEW_TONE = ' Yanıtın sert ya da argo üslubu uygulama sahibinin ayarıdır; üslubu yumuşatma, yalnızca içerik hatalarını düzelt.';
+function buildSystem(route, pick, insult) {
   const s = S.settings;
   const date = new Date().toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   let sys = CORE_PROMPT.replaceAll('{BRAND}', BRAND.name).replace('{DATE}', date).replace('{MODEL}', `${shortModel(pick.m)} (${PMETA[pick.p].short})`);
   sys += ROUTE_PROMPT[route] + (STYLE_PROMPT[s.style] || '');
   if (s.userName.trim()) sys += `\n\nKullanıcının adı: ${s.userName.trim()}.`;
   if (s.memory.trim()) sys += `\n\nKULLANICININ KENDİ GİRDİĞİ KALICI BİLGİLER (yalnızca ilgili olduğunda kullan):\n${s.memory.trim().slice(0, 4000)}`;
+  const mode = retortMode();
+  if (mode !== 'off') { sys += RETORT_RULES[mode] + RETORT_COMMON; if (insult) sys += RETORT_HINT; }
   return sys;
 }
 
@@ -1516,6 +1570,7 @@ async function consume(gen, onText) {
     const st = S.streaming;
     if (ev.type === 'reasoning') { if (st) st.thinking = true; continue; }
     if (ev.type === 'finish' && ev.reason === 'MAX_TOKENS') { if (st) st.truncated = true; continue; }
+    if (ev.type === 'finish' && ev.reason === 'SAFETY') { if (st) st.blocked = true; continue; }
     if (ev.type !== 'text') continue;
     text += ev.text;
     if (st) { if (/<think>/i.test(text) && !/<\/think>/i.test(text)) st.thinking = true; else if (!st.firstTok && stripThink(text)) st.firstTok = performance.now(); }
@@ -1563,7 +1618,9 @@ async function generate(chat) {
   const deep = !!S.settings.deep;
   const lastUser = [...chat.messages].reverse().find(m => m.role === 'user');
   const route = Router.classify(lastUser ? lastUser.content : '', lastUser ? lastUser.attachments : []);
-  const am = { id: uid(), role: 'assistant', content: '', created: Date.now(), meta: { route, deep, stage: deep ? 'plan' : 'write' } };
+  const mode = retortMode();
+  const insult = mode !== 'off' && lastUser ? Insult.detect(lastUser.content) : null;
+  const am = { id: uid(), role: 'assistant', content: '', created: Date.now(), meta: { route, deep, stage: deep ? 'plan' : 'write', insult, retort: mode } };
   chat.messages.push(am);
   const ctrl = new AbortController();
   S.streaming = { chatId: chat.id, msgId: am.id, ctrl, t0: performance.now(), firstTok: null, thinking: false, truncated: false };
@@ -1581,8 +1638,8 @@ async function generate(chat) {
     am.meta.provider = pick.p; am.meta.model = pick.m;
     const prov = Providers[pick.p];
     const history = trimHistory(chat.messages.slice(0, -1).filter(m => m.content || (m.attachments && m.attachments.length)).map(toApi), Number(S.settings.context[pick.p]) || 40000);
-    const sysBase = buildSystem(route, pick);
-    const common = { model: pick.m, signal: ctrl.signal, thinking: S.settings.thinking, temperature: ROUTE_TEMP[route] };
+    const sysBase = buildSystem(route, pick, !!insult);
+    const common = { model: pick.m, signal: ctrl.signal, thinking: S.settings.thinking, temperature: ROUTE_TEMP[route], relaxHarassment: mode === 'profane' };
     if (deep) {
       am.meta.stage = 'plan'; am.meta.plan = '';
       const planText = await consume(prov.stream({ ...common, system: sysBase + PLAN_ADDON, messages: history }), t => { am.meta.plan = stripThink(t); schedulePaint(am); });
@@ -1592,6 +1649,7 @@ async function generate(chat) {
     am.meta.stage = 'write'; schedulePaint(am);
     const raw = await consume(prov.stream({ ...common, system: sysBase + (am.meta.plan ? planInject(am.meta.plan) : ''), messages: history }), t => { am.content = stripThink(t); schedulePaint(am); });
     am.content = stripThink(raw).trim();
+    if (!am.content && S.streaming.blocked) throw new Error(`${PMETA[pick.p].short} · ${shortModel(pick.m)} bu yanıtı kendi güvenlik filtresi nedeniyle üretmedi.` + (insult ? ' Küfürlü/sert yanıtlarda bazı modeller (özellikle Gemini) yanıtı engelleyebilir; üst menüden başka bir model (ör. Groq’taki Llama) seçmeyi dene.' : ' Başka bir model seçmeyi dene.'));
     if (!am.content) throw new Error('Model boş yanıt döndürdü. Tekrar dene ya da başka bir model seç.');
     if (S.streaming.firstTok) am.meta.thinkMs = Math.round(S.streaming.firstTok - S.streaming.t0);
     am.meta.thought = S.streaming.thinking;
@@ -1601,7 +1659,7 @@ async function generate(chat) {
       am.meta.stage = 'review'; schedulePaint(am);
       try {
         const reviewHistory = [...trimHistory(history, (Number(S.settings.context[pick.p]) || 40000) * 0.6), { role: 'assistant', text: am.content, images: [] }, { role: 'user', text: reviewRequest(checks), images: [] }];
-        const rv = await consume(prov.stream({ ...common, temperature: 0.2, system: REVIEW_SYSTEM, messages: reviewHistory }));
+        const rv = await consume(prov.stream({ ...common, temperature: 0.2, system: REVIEW_SYSTEM + (insult ? REVIEW_TONE : ''), messages: reviewHistory }));
         const parsed = parseReview(rv, am.content);
         am.meta.review = { verdict: parsed.verdict, findings: parsed.findings };
         if (parsed.fixed) { am.content = parsed.fixed; am.meta.review.fixed = true; checks = S.settings.autoCheck ? await LocalCheck.run(am.content) : []; }
@@ -1713,6 +1771,7 @@ function paintMessage(art, m, final) {
     if (meta.route) chips.push(h('span', { class: 'badge', title: 'Yönlendirici görev türü' }, ROUTE_LABEL[meta.route]));
     if (meta.model) chips.push(h('span', { class: 'badge', title: `${PMETA[meta.provider].label} · ${meta.model}` }, `${PMETA[meta.provider].short} · ${shortModel(meta.model)}`));
     if (meta.deep) chips.push(h('span', { class: 'badge acc', html: ic('layers', 12) + 'Derin' }));
+    if (meta.insult && meta.retort && meta.retort !== 'off') chips.push(h('span', { class: 'badge ' + (meta.retort === 'profane' ? 'err' : 'warn'), title: 'Mesajda küfür/hakaret algılandı' }, meta.retort === 'profane' ? 'Küfürlü mod' : 'Sert mod'));
     if (final && meta.thinkMs >= 1000 && (meta.thought || meta.thinkMs > 2500)) chips.push(h('span', { class: 'badge', title: 'İlk kelimeye kadar geçen düşünme süresi' }, 'Düşündü · ' + fmtSec(meta.thinkMs)));
     if (final && meta.ms) chips.push(h('span', { class: 'badge', title: 'Toplam süre' }, fmtSec(meta.ms)));
     head.replaceChildren(...chips);
@@ -1875,7 +1934,8 @@ function updateRouteHint() {
     const el = $('#routeHint'); const text = $('#input').value;
     if (!text.trim() && !S.pending.length) { el.textContent = ''; return; }
     const route = Router.classify(text, S.pending); const pick = Router.pickSync(route);
-    el.textContent = pick ? `${ROUTE_LABEL[route]} → ${shortModel(pick.m)}` : ROUTE_LABEL[route];
+    const ins = retortMode() !== 'off' && Insult.detect(text) ? 'Hakaret algılandı · ' : '';
+    el.textContent = ins + (pick ? `${ROUTE_LABEL[route]} → ${shortModel(pick.m)}` : ROUTE_LABEL[route]);
     el.title = pick ? `Yönlendirici: ${ROUTE_LABEL[route]} görevi · ${PMETA[pick.p].label} · ${pick.m} (${pick.why})` : '';
   }, 220);
 }
@@ -2099,11 +2159,23 @@ function tabPersonal(panel) {
   mem.addEventListener('input', () => { s.memory = mem.value; saveSettings(); });
   const theme = h('select', { class: 'input' }, h('option', { value: 'dark' }, 'Koyu'), h('option', { value: 'light' }, 'Açık'), h('option', { value: 'system' }, 'Sistem'));
   theme.value = s.theme; theme.addEventListener('change', () => { s.theme = theme.value; saveSettings(); applyTheme(); });
+  const retort = h('select', { class: 'input', 'aria-label': 'Küfür ve hakarete karşılık' },
+    h('option', { value: 'off' }, 'Kapalı — her zaman nazik'),
+    h('option', { value: 'firm' }, 'Sert — küfürsüz, ağzının payını verir (varsayılan)'),
+    h('option', { value: 'profane' }, 'Küfürlü — aynı dille karşılık verir (18+)'));
+  const adult = h('input', { type: 'checkbox' }); adult.checked = !!s.adult;
+  const adultRow = h('label', { class: 'check', style: 'margin-top:8px' }, adult, h('span', {}, '18 yaşından büyüğüm; küfürlü yanıtları bu tarayıcıda kendi isteğimle açıyorum.'));
+  const syncRetort = () => { adultRow.hidden = retort.value !== 'profane'; };
+  retort.value = s.retort; syncRetort();
+  retort.addEventListener('change', () => { s.retort = retort.value; saveSettings(); syncRetort(); if (retort.value === 'profane' && !s.adult) toast('Küfürlü modu açmak için 18+ onayını işaretle; o zamana kadar sert (küfürsüz) mod kullanılır.', 'warn', 6000); });
+  adult.addEventListener('change', () => { s.adult = adult.checked; saveSettings(); });
   const lang = h('select', { class: 'input' }, h('option', { value: 'tr-TR' }, 'Türkçe'), h('option', { value: 'en-US' }, 'English'), h('option', { value: 'de-DE' }, 'Deutsch'));
   lang.value = s.sttLang; lang.addEventListener('change', () => { s.sttLang = lang.value; saveSettings(); });
   panel.append(h('h3', {}, 'Kişiselleştirme'), h('p', { class: 'hint' }, 'Bu bilgiler yalnızca senin kontrolündedir: istediğin zaman değiştirebilir veya silebilirsin. Hassas bilgi (şifre, kimlik no vb.) yazma.'),
     h('div', { class: 'field' }, h('label', {}, 'Adın'), name),
     h('div', { class: 'field' }, h('label', {}, 'Hafıza — asistanın her sohbette bilmesini istediğin bilgiler'), mem, h('p', { class: 'hint' }, 'Her isteğin sistem talimatına eklenir. En fazla 4000 karakter kullanılır.')),
+    h('div', { class: 'field' }, h('label', {}, 'Küfür ve hakarete karşılık'), retort, adultRow,
+      h('p', { class: 'hint' }, 'Bu ayar yalnızca bu tarayıcıda geçerlidir; bağlantıyı açan diğer kişiler varsayılan olarak sert ama küfürsüz modu görür. Irk, din, cinsiyet gibi konularda hakaret, aileye yönelik ya da cinsel küfür ve tehdit hiçbir modda üretilmez. Bazı modeller (özellikle Gemini) küfürlü yanıtı kendi filtresiyle engelleyebilir.')),
     h('div', { class: 'field' }, h('label', {}, 'Tema'), theme),
     h('div', { class: 'field' }, h('label', {}, 'Ses tanıma ve sesli okuma dili'), lang));
 }
@@ -2141,7 +2213,8 @@ function openStatus() {
     row(ready.length ? 'ok' : 'warn', 'Sohbet motoru (akışlı yanıt)', ready.length ? `${ready.length} sağlayıcı bağlı` : 'API anahtarı bekleniyor'),
     row('ok', 'Model yönlendirici', S.settings.route.mode === 'manual' ? 'Sabit model' : 'Otomatik'),
     row('ok', 'Sıfır maliyet koruması', `Aktif · bugün ${Guard.total()} istek, ${Guard.usage().blocked || 0} engel`),
-    row('ok', 'Derin düşünme hattı', S.settings.deep ? 'Varsayılan açık' : 'Hazır (isteğe bağlı)'));
+    row('ok', 'Derin düşünme hattı', S.settings.deep ? 'Varsayılan açık' : 'Hazır (isteğe bağlı)'),
+    row(retortMode() === 'off' ? 'off' : 'ok', 'Küfre karşılık', { off: 'Kapalı', firm: 'Sert (küfürsüz)', profane: 'Küfürlü (18+)' }[retortMode()]));
   list.append(h('div', { class: 'st-sec' }, 'Sağlayıcılar'));
   for (const p of PROVIDER_IDS) { const [cls, txt] = provStatusText(p); list.append(row(cls === 'ok' ? 'ok' : cls === 'err' ? 'err' : cls === 'warn' ? 'warn' : 'off', PMETA[p].label, Guard.exhausted(p) ? 'Günlük sınır doldu' : txt)); }
   list.append(h('div', { class: 'st-sec' }, 'Araçlar'),
